@@ -1,0 +1,77 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 6 * * 1' # new zizmor audits and advisories apply to unchanged code too
+  workflow_dispatch:
+  workflow_call: # release.yml
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    name: Validate skill
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Install tools into .venv
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements.txt
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Check skill security
+        run: python tests/security_check.py
+
+      - name: Check specification and manifests
+        if: ${{ !cancelled() }}
+        run: python tests/validate.py
+
+      - name: Verify pinned actions
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/scripts/resolve_action.py --verify .github skills
+
+      - name: Run unit tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s tests
+
+      - name: Lint Python
+        if: ${{ !cancelled() }}
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Check our own Markdown
+        if: ${{ !cancelled() }}
+        run: python skills/github-markdown/scripts/check.py ./*.md .github docs/install.md docs/example/README.md skills/github-markdown/SKILL.md skills/github-markdown/references
+
+      - name: Audit workflows
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor .github

@@ -1,0 +1,21 @@
+{
+  "name": "github-markdown-skill",
+  "interface": {
+    "displayName": "GitHub Markdown Skill"
+  },
+  "plugins": [
+    {
+      "name": "github-markdown-skill",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/atlet99/github-markdown-skill.git",
+        "ref": "v1.0.0"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
