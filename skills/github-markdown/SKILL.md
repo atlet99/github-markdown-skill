@@ -4,7 +4,7 @@ description: "GitHub Flavored Markdown rules, current as of January 2027: what r
 license: MIT
 compatibility: "Needs python3 for the checker, which works offline. Optional: gh, to render a fragment exactly as GitHub does."
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   author: "Abdurakhman Rakhmankulov (atlet99)"
   repository: "https://github.com/atlet99/github-markdown-skill"
 ---
