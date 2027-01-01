@@ -84,9 +84,17 @@ class Check(unittest.TestCase):
             "$`\\bm{x}`$": "math: GitHub does not support \\bm",
             "$\\href{a}{b}$": "math: GitHub does not support \\href",
             "```mermaid\nflowchart LR\n  a --> end\n```": "mermaid: a node cannot be named end",
-            "```mermaid\nflowchart LR\n  a[f(x)] --> b\n```": "mermaid: put a label",
-            '```mermaid\nflowchart LR\n  a[say "hi"] --> b\n```': "mermaid: put a label",
+            "```mermaid\nflowchart LR\n  a[f(x)] --> b\n```": "mermaid: put this label",
+            '```mermaid\nflowchart LR\n  a[say "hi"] --> b\n```': "mermaid: put this label",
             '```mermaid\nflowchart LR\n  a["$$x$$"] --> b\n```': "mermaid: math in a label",
+            "```mermaid\nflowchart LR\n  a --> style\n```": "mermaid: a node cannot be named style",
+            "```mermaid\nflowchart LR\n  a[/src/app] --> b\n```": "mermaid: put this label",
+            "```mermaid\nflowchart LR\n  a{f(x)} --> b\n```": "mermaid: put this label",
+            "```mermaid\nflowchart LR\n  a[x {y}] --> b\n```": "mermaid: put this label",
+            "```mermaid\nflowchart LR\n  a -->|f(x)| b\n```": "mermaid: put this label",
+            "```math\na<b\n```": "math: < before a letter",
+            "text\n$$\nx\n$$": "math: $$ needs an empty line",
+            '| a |\n|---|\n| <pre lang="js">a<br>b</pre> |': "code: <br> disappears",
         }
         for text, expected in cases.items():
             with self.subTest(text=text):
@@ -116,6 +124,10 @@ class Check(unittest.TestCase):
             "```bash\necho $$ \\def\n```",
             '```mermaid\nflowchart LR\n  subgraph s [A]\n    a["f(x)"] --> b[(DB)]\n  end\n'
             "  b --> c([Done]) & d[x: y #1] & e[the end]\n```",
+            '```mermaid\nflowchart TD\n  z[/in/] --> y[\\out\\] --> a{{x}} -->|"f(x)"| b[(DB)] -->|y| c[(DB)]\n'
+            '  c --> d@{ shape: doc, label: "D" } --> class1\n  style a fill:#fff,color:#000\n```',
+            "```math\na < b \\lt c<1\n```\n\n$`a<b`$",
+            '| a |\n|---|\n| <pre lang="js">a&#10;b</pre> |\n| <pre>a<br>b</pre> |',
         )
         for text in cases:
             with self.subTest(text=text):

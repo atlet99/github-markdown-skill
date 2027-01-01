@@ -1,252 +1,75 @@
-# Rendering check 2
+# Rendering check 3
 
 ## pre
 
 | a |
 |---|
 | <pre lang="js">let a = 1&#10;let b = 2</pre> |
-| <pre>let a = 1<br>let b = 2</pre> |
-| `let a = 1`<br>`let b = 2` |
-| <pre><code>let a = 1<br>let b = <b>2</b></code></pre> |
 
-## pre-html
-
-<table><tr><td><pre lang="js">
-let a = 1
-let b = 2
-</pre></td><td>x</td></tr></table>
-
-## lt
+## math
 
 ```math
-a<b
+a < b \quad a \lt b
 ```
 
-```math
-a < b
-```
+$`a<b`$ and "$`x`$"
 
-```math
-a<1, 1<b, b>a
-```
+## star
 
-```math
-a \lt b, x<y
-```
+one *$x$* two
 
-$a<b$ $`a<b`$ $`a<b>c`$ $`a<b, c>d`$ $a<b, c>d$
+one **$x$** two
+
+one _$x$_ two
+
+one *$`x`$* two
 
 ## latin
 
-a$`x`$b, $`x`$b, a$`x`$ c, 2$`x`$3 *$`x`$* *$x$* _$x$_ ***$x$*** ~~$x$~~ $x$$y$ $`x`$$`y`$ $x$s $x$'s $x$…
+a$`x`$ one
 
-## amp
+$`x`$b two
 
-```math
-\begin{aligned}
-a &= b & c &= d
-\end{aligned}
-```
-
-$`\text{a \& b}`$ $`\text{a\_b}`$
+$x$'s three
 
 ## dd
 
 text
 $$
-x^2
-$$
-more
-
-$$x^2$$
-
-$$
-x^2 + \frac{1}{2}
+x
 $$
 
-## color
+text
 
-$`{\color{red}x}`$ $`\color{red}{x}`$ $`\color{red}{x}y`$ $`\textcolor{#0969DA}{x}`$
+$$
+x
+$$
+after
 
-## mm-w-class
-
-```mermaid
-flowchart LR
-  a --> class
-```
-
-## mm-w-style
+## mm-path
 
 ```mermaid
 flowchart LR
-  a --> style
+  a["/src/app"] --> b["f(x)"] -->|"g(x)"| c{"h(x)?"}
 ```
 
-## mm-w-click
+## mm-kw
 
 ```mermaid
 flowchart LR
-  a --> click
+  a --> End --> styleNode --> class1
 ```
 
-## mm-w-graph
+## mm-trap
 
 ```mermaid
 flowchart LR
-  a --> graph
+  a[/in/] --> b[\out\] --> c{{x}} --> d@{ shape: doc, label: "D" }
 ```
 
-## mm-w-subgraph
+## mm-label
 
 ```mermaid
 flowchart LR
-  a --> subgraph
-```
-
-## mm-w-direction
-
-```mermaid
-flowchart LR
-  a --> direction
-```
-
-## mm-w-default
-
-```mermaid
-flowchart LR
-  a --> default
-```
-
-## mm-w-linkStyle
-
-```mermaid
-flowchart LR
-  a --> linkStyle
-```
-
-## mm-w-classDef
-
-```mermaid
-flowchart LR
-  a --> classDef
-```
-
-## mm-w-end
-
-```mermaid
-flowchart LR
-  a --> end
-```
-
-## mm-w-End
-
-```mermaid
-flowchart LR
-  a --> End
-```
-
-## mm-w-call
-
-```mermaid
-flowchart LR
-  a --> call
-```
-
-## mm-w-href
-
-```mermaid
-flowchart LR
-  a --> href
-```
-
-## mm-w-interpolate
-
-```mermaid
-flowchart LR
-  a --> interpolate
-```
-
-## mm-w-top
-
-```mermaid
-flowchart LR
-  a --> top
-```
-
-## mm-edge
-
-```mermaid
-flowchart LR
-  a -->|"f(x)"| b -- text --> c -->|a [b]| d
-```
-
-## mm-curlyq
-
-```mermaid
-flowchart LR
-  a{"f(x)?"} --> b("g[x]") --> c["x {y}"]
-```
-
-## mm-slash
-
-```mermaid
-flowchart LR
-  a[/src/app] --> b[https://github.com]
-```
-
-## mm-xnode
-
-```mermaid
-flowchart LR
-  a---xray --> b -->other
-```
-
-## mm-nl
-
-```mermaid
-flowchart LR
-  a[one
-  two] --> b[x\ny]
-```
-
-## mm-umlseq
-
-```mermaid
-sequenceDiagram
-  A->>B: one; two
-```
-
-## mm-state-colon
-
-```mermaid
-stateDiagram-v2
-  s1: Waiting: long (x)
-  s1 --> s2: a: b
-```
-
-## mm-class-gen
-
-```mermaid
-classDiagram
-  class Box~T~ {
-    +get() T
-    +Map~K, V~ items
-  }
-```
-
-## mm-er-type
-
-```mermaid
-erDiagram
-  A {
-    varchar(20) name
-    decimal price "in EUR"
-  }
-```
-
-## mm-long
-
-```mermaid
-flowchart TD
-  a[A label that is quite long and should wrap somewhere in the middle of the box] --> b
+  a[the class style] --> b
 ```
