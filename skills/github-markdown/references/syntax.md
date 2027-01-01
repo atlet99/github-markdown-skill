@@ -51,26 +51,13 @@ In comments every newline is a break, so write each paragraph as one long line. 
 
 - The delimiter row must have as many cells as the header, or there is no table at all (*tested*).
 - Extra cells in a row are dropped silently. Missing ones are empty.
-- A cell holds one line. Use `<br>` for a break. Lists and code blocks do not fit: use a list or sections instead of the table.
+- A cell holds one line. Use `<br>` for a break. Lists do not fit: use a list or sections instead of the table. For code see `references/code.md`.
 - Put a blank line before the table.
 - Wide tables scroll sideways on a phone. Three or four short columns are comfortable.
 
 ## Code
 
-- Use fences, not indentation. Languages are those of [Linguist](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml): `bash`, `json`, `yaml`, `diff`, `text`.
-- `console` suits a session with prompts and output. Commands meant for copying go into `bash`, without prompts.
-- To show a fence, use a longer one outside:
-
-  `````markdown
-  ````markdown
-  ```bash
-  make test
-  ```
-  ````
-  `````
-
-- To show a backtick in inline code, use two outside, with spaces: ``` `` `code` `` ```.
-- In a review comment a `suggestion` block replaces the selected lines. Its content must be the complete new lines.
+A language after every fence, and a longer fence around a block that shows one. Inline code, languages, diffs, code in tables and colored output: `references/code.md`.
 
 ## Links
 

@@ -82,6 +82,7 @@ python3 .github/scripts/resolve_action.py actions/checkout
 | Pinned actions: SHA matches the tag, no known advisories | `resolve_action.py --verify` | Every pull request, weekly |
 | New versions of CI actions and tools | Dependabot | Weekly |
 | Changes in the specification itself | [`spec-watch.yml`](.github/workflows/spec-watch.yml) opens an issue | Weekly |
+| Changes in the GitHub documentation the skill is based on | The same workflow opens an issue with the changed pages | Weekly |
 | Clear text, and whether the skill activates when needed | You, see below | When you change them |
 
 The security check works by allowlist. If it rejects something legitimate, extend the list in the same pull request and explain why.

@@ -73,6 +73,20 @@ class Check(unittest.TestCase):
             '<source srcset="none.svg">': "link: none.svg does not exist",
             "[a](docs/guide.md#nope)": "link: no heading or anchor #nope",
             "[a](#nope)": "link: no heading or anchor #nope",
+            "```\nx\n```": "code block: no language",
+            "a $\\{x\\}$ b": "math: Markdown removes",
+            "$50\\%$": "math: Markdown removes",
+            "$$a \\\\ b$$": "math: Markdown removes",
+            "$$\na\\,b\n$$": "math: Markdown removes",
+            "$$\nx\n+ y\n$$": "math: an empty line or a list marker",
+            "$$\nx\n\ny\n$$": "math: an empty line or a list marker",
+            "```math\n\\operatorname{argmin} x\n```": "math: GitHub does not support \\operatorname",
+            "$`\\bm{x}`$": "math: GitHub does not support \\bm",
+            "$\\href{a}{b}$": "math: GitHub does not support \\href",
+            "```mermaid\nflowchart LR\n  a --> end\n```": "mermaid: a node cannot be named end",
+            "```mermaid\nflowchart LR\n  a[f(x)] --> b\n```": "mermaid: put a label",
+            '```mermaid\nflowchart LR\n  a[say "hi"] --> b\n```': "mermaid: put a label",
+            '```mermaid\nflowchart LR\n  a["$$x$$"] --> b\n```': "mermaid: math in a label",
         }
         for text, expected in cases.items():
             with self.subTest(text=text):
@@ -95,6 +109,13 @@ class Check(unittest.TestCase):
             "<!-- [a](none.md)\n> [!INFO]\n-->\ntext",
             '<img src="https://github.com/a.png" alt="">',
             "---\n\ntext\n\n---",
+            "from $5 to $10, `$HOME`, $PATH and \\$5",
+            "$x^2$, ($`\\{a\\} \\\\ b`$) and $\\frac{1}{2}$",
+            "$$\n\\begin{matrix}\na & b \\\\\nc & d\n\\end{matrix}\n$$",
+            "```math\nx\\,y = \\{1\\}\n\n+ \\mathop{\\mathrm{argmin}}\n```",
+            "```bash\necho $$ \\def\n```",
+            '```mermaid\nflowchart LR\n  subgraph s [A]\n    a["f(x)"] --> b[(DB)]\n  end\n'
+            "  b --> c([Done]) & d[x: y #1] & e[the end]\n```",
         )
         for text in cases:
             with self.subTest(text=text):

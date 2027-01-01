@@ -106,12 +106,13 @@ It finds broken links and anchors, and markup that GitHub shows as plain text. I
 
 | Topic | What your agent gets |
 | :--- | :--- |
-| [Contexts](skills/github-markdown/references/contexts.md) | What works in files, comments and wikis, autolinks, closing keywords, attachment limits, recent platform changes |
-| [Syntax](skills/github-markdown/references/syntax.md) | Anchors, lists, tables, code, images for dark mode, alerts, footnotes, HTML, and the trap in each |
-| [Diagrams and math](skills/github-markdown/references/diagrams-and-math.md) | Mermaid, maps, 3D models, LaTeX |
+| [Contexts](skills/github-markdown/references/contexts.md) | What works in files, comments and wikis, autolinks, closing keywords, attachments, artifacts, job summaries, wikis, recent platform changes |
+| [Syntax](skills/github-markdown/references/syntax.md) | Anchors, lists, tables, images for dark mode, alerts, footnotes, HTML, and the trap in each |
+| [Code](skills/github-markdown/references/code.md) | Inline code and blocks, languages, diffs, terminal colors, code in tables and side by side |
+| [Diagrams and math](skills/github-markdown/references/diagrams-and-math.md) | Mermaid types and what breaks them, maps, 3D models, formulas that survive Markdown, and the LaTeX commands GitHub supports |
 | [Documents](skills/github-markdown/references/documents.md) | README, community files, issue forms, pull requests, release notes, style and accessibility |
 | [Templates](skills/github-markdown/assets/templates) | README, pull request template, issue form |
-| [Script](skills/github-markdown/scripts/check.py) | `check.py` finds what GitHub would show wrong |
+| [Script](skills/github-markdown/scripts/check.py) | `check.py` finds what GitHub would show wrong, common mistakes in formulas and Mermaid included |
 
 The script needs only `python3`. [`gh`](https://cli.github.com) is optional: with it the agent can render a fragment exactly as GitHub does.
 

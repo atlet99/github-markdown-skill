@@ -6,7 +6,8 @@ Usage:
   check.py .
 
 Reads files and, in directories, every *.md inside. Changes nothing and uses no network:
-external links are not checked, and Mermaid, maps and math are not parsed.
+external links are not checked. Of Mermaid and math only the known traps are found, so look at the
+rendered diagram or formula anyway.
 
 Errors are broken on GitHub. Warnings are about accessibility and GitHub's recommendations.
 
@@ -29,21 +30,36 @@ ALERT = re.compile(r"^([\s>]*(?:[-*+]\s+)?)>\s*\[!(\w+)\](.*)$")
 DELIMITER = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 LINK = re.compile(r"(!?)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\s*(<[^>]*>|(?:[^\s()]|\([^\s()]*\))*)")
 DEFINITION = re.compile(r"^ {0,3}\[(?!\^)[^\]]+\]:\s*(\S+)")
+# `$` starts math after a space or an opening parenthesis, and ends it before anything but a letter.
+MATH = re.compile(r"(?<![^\s(*_~|>])(\$\$?)(?![\s$])([^$]*[^\s$\\])\1(?![\w$])")
+QUOTED_MATH = re.compile(r"\$`([^`]+)`\$")
+# What Markdown takes away from `$...$`: a backslash before punctuation.
+LOST_BACKSLASH = re.compile(r"\\[^\sa-zA-Z0-9]")
+# Rendered on github.com on 2027-01-02: the first show an error, the others the command in red.
+BAD_MACRO = re.compile(
+    r"\\(operatorname|unicode|colorbox|fcolorbox|phantom"
+    r"|newcommand|def|require|bm|href|bbox|style|cssId|includegraphics|SI|dv)(?![a-zA-Z])"
+)
 ATTRIBUTE = re.compile(r"<(?:a|img|source)\b[^>]*?\s(?:href|src|srcset)=[\"']([^\"'\s]+)")
 
 
 def blank_out(lines):
-    """Return the lines with code and HTML comments replaced by spaces, and the unclosed fence."""
-    result, fence, opened, comment = [], "", 0, False
+    """Return the lines with code and HTML comments replaced by spaces, the unclosed fence, and
+    the code blocks as (line number, language, lines)."""
+    result, blocks, fence, opened, comment = [], [], "", 0, False
     for number, line in enumerate(lines, 1):
         if fence:
             closing = line.strip().lstrip("> ")
             if len(closing) >= len(fence) and not closing.strip(fence[0]):
                 fence = ""
+            else:
+                blocks[-1][2].append(line)
             result.append("")
             continue
         if not comment and (match := FENCE.match(line)):
             fence, opened = match[1], number
+            language = line[match.end() :].split()
+            blocks.append((number, language[0].lower() if language else "", []))
             result.append("")
             continue
         line = CODE.sub(lambda match: " " * len(match[0]), line)
@@ -55,7 +71,7 @@ def blank_out(lines):
         if "<!--" in line:
             line, comment = line[: line.index("<!--")], True
         result.append(line)
-    return result, opened if fence else 0
+    return result, opened if fence else 0, blocks
 
 
 def slug(text):
@@ -97,7 +113,7 @@ def headings(lines, clean):
 def anchors(path):
     with open(path, encoding="utf-8") as file:
         lines = file.read().splitlines()
-    clean, _ = blank_out(lines)
+    clean, _, _ = blank_out(lines)
     found = set()
     for _, _, text in headings(lines, clean):
         base = name = slug(text)
@@ -211,12 +227,69 @@ def check_headings(lines, clean):
             yield number, "error", "heading: needs a space after #"
 
 
+def check_macros(number, formula):
+    if match := BAD_MACRO.search(formula):
+        yield number, "error", f"math: GitHub does not support \\{match[1]}"
+
+
+def check_blocks(blocks):
+    for start, language, content in blocks:
+        if not language:
+            yield start, "warning", "code block: no language; use text if there is none"
+        flowchart = language == "mermaid" and re.search(
+            r"^\s*(flowchart|graph)\b", "\n".join(content), re.M
+        )
+        for number, line in enumerate(content, start + 1):
+            if language == "math":
+                yield from check_macros(number, line)
+            if language == "mermaid" and "$$" in line:
+                yield number, "error", "mermaid: math in a label is shown empty"
+            if flowchart and re.search(r"[-=.]+[->ox]\s*(\|[^|]*\|\s*)?end\b", line):
+                yield number, "error", "mermaid: a node cannot be named end in lowercase"
+            if flowchart and re.search(r"\w\[(?![\[(/\\\"])[^\]\"]*[(\[\"]", line):
+                yield number, "error", "mermaid: put a label with brackets or quotes in quotes"
+
+
+def check_math(lines, clean):
+    opened = 0
+    for number, line in enumerate(clean, 1):
+        text = line.strip()
+        if text == "$$":
+            opened = 0 if opened else number
+        elif opened:
+            yield from check_macros(number, line)
+            if not text or re.match(r"[-+*] ", text):
+                yield (
+                    opened,
+                    "error",
+                    "math: an empty line or a list marker ends $$; use a math block",
+                )
+                opened = 0
+            elif LOST_BACKSLASH.search(text.removesuffix("\\\\")):
+                yield (
+                    number,
+                    "error",
+                    "math: Markdown removes the backslash in $$; use a math block",
+                )
+        else:
+            for match in MATH.finditer(line):
+                yield from check_macros(number, match[2])
+                if LOST_BACKSLASH.search(match[2]):
+                    better = "$`...`$" if match[1] == "$" else "a math block"
+                    message = f"math: Markdown removes the backslash in {match[1]}; use {better}"
+                    yield number, "error", message
+            if line != lines[number - 1]:
+                for match in QUOTED_MATH.finditer(lines[number - 1]):
+                    yield from check_macros(number, match[1])
+
+
 def check_file(path):
     """Return sorted (line number, severity, message) for one file."""
     with open(path, encoding="utf-8") as file:
         lines = file.read().splitlines()
-    clean, unclosed = blank_out(lines)
+    clean, unclosed, blocks = blank_out(lines)
     found = [*check_tables(lines, clean), *check_alerts(clean), *check_headings(lines, clean)]
+    found += [*check_blocks(blocks), *check_math(lines, clean)]
     if unclosed:
         found.append((unclosed, "error", "code block is not closed"))
 
