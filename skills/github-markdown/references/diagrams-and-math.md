@@ -144,7 +144,7 @@ All *tested*, and none gives an error:
 - **In a `math` block `<` right before a letter swallows what follows:** `a<b` shows only `a`. Write `a < b` or `a \lt b`. In a line it is safe.
 - `$$` needs an empty line before it, or it stays plain text. In `$$` over several lines, an empty line or a line starting with `+`, `-` or `*` ends the formula. In a list `$$` stays plain text. A `math` block works in both cases.
 - The opening `$` needs a space or an opening parenthesis before it, the closing one no letter or digit after it, and there are no spaces inside. `"$x$"`, `[$x$]` and `2$x$` stay plain text. With backticks the quotes and brackets work, but a Latin letter right before does not.
-- Math does not work in link text, in single asterisks (`*$x$*`) and right inside an HTML block such as `<div>$x$</div>`. A blank line before it helps.
+- Math does not work in link text, in italics (`*$x$*`) and right inside an HTML block such as `<div>$x$</div>`. A blank line before it helps.
 - In a table, `|x|` splits the cell. Write `` $`\lvert x \rvert`$ ``.
 
 ### Dollars that are not math
