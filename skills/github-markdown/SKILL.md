@@ -1,6 +1,6 @@
 ---
 name: github-markdown
-description: "GitHub Flavored Markdown rules, current as of January 2027: what renders where, and how to write clear, accessible documents. Use for ANY Markdown shown on GitHub: README, CONTRIBUTING and other community files, issue and pull request text, issue forms and templates, release notes, wikis and profile pages; for alerts, tables, Mermaid diagrams, maps, math, footnotes, anchors, badges and dark mode images; and when something renders wrong, even if the user does not say \"Markdown\"."
+description: "GitHub Flavored Markdown rules, current as of January 2027: what renders where, and how to write clear, accessible documents. Use for ANY Markdown shown on GitHub: README, CONTRIBUTING and other community files, issue and pull request text, issue forms and templates, release notes, wikis and profile pages; for alerts, tables, code blocks, Mermaid diagrams, maps, math formulas, footnotes, anchors, badges and dark mode images; and when something renders wrong, even if the user does not say \"Markdown\"."
 license: MIT
 compatibility: "Needs python3 for the checker, which works offline. Optional: gh, to render a fragment exactly as GitHub does."
 metadata:
@@ -18,7 +18,7 @@ The same Markdown renders differently in a file, a comment and a wiki, and broke
 1. **Find the destination:** a file in the repository, an issue, pull request or discussion, a wiki, or a release. It decides which syntax works: `references/contexts.md`.
 2. **Look around.** Read the existing documents. Keep their language, tone, heading style and list markers. For a README, read the code, manifests and CI too: every command, version and path you write must exist in the project.
 3. **Write by the rules below.** Open the relevant file in `references/` for details.
-4. **Check:** `python3 scripts/check.py README.md docs` (files or directories), with the full path of the script, from the user's repository. It finds broken links and anchors, and markup that GitHub shows as plain text. Fix the errors and run it again; after three failed attempts, stop and show what remains.
+4. **Check:** `python3 scripts/check.py README.md docs` (files or directories), with the full path of the script, from the user's repository. It finds broken links and anchors, markup that GitHub shows as plain text, and the known traps of math and Mermaid. Fix the errors and run it again; after three failed attempts, stop and show what remains.
    If a link leads to something that does not exist, look for the right target. If there is none, remove the link and say so; do not invent a file or an address.
 5. **Report:** what changed, what was checked, and what you could not verify: external links, images, how a diagram looks.
 
@@ -40,6 +40,8 @@ Paths starting with `scripts/`, `references/` and `assets/` are relative to the 
 | At most one or two alerts in a document, never one after another | Readers stop noticing them |
 | A blank line after `</summary>` and after any opening HTML block tag | Otherwise the Markdown inside stays plain text |
 | In a file, end a line with `\` for a line break. In comments every newline is already a break: do not wrap paragraphs there | The two places treat newlines differently |
+| Formulas: `` $`...`$ `` in a line and a `math` block on its own. Plain `$...$` only without backslashes before punctuation, never `$$` | Markdown removes `\` before `{`, `,`, `%` and another `\` |
+| In Mermaid, quote labels with brackets or quotes: `a["f(x)"]`; never name a node `end` | An error box appears instead of the diagram |
 | Escape a pipe inside a table cell as `\|`, also inside code | It splits the cell, and the rest of the row moves or disappears |
 | Give every code block a language, `text` if there is none. Wrap a block that contains a fence in a longer fence | Highlighting, and blocks that do not end early |
 | Relative links for files of the same repository; no branch URLs | They work on every branch and in clones |
@@ -56,9 +58,10 @@ Use the plainest form that works. Prose for reasoning, a list for parallel items
 
 | Task | File |
 |---|---|
-| What works in files, comments, wikis and releases; autolinks, mentions, closing keywords, attachments and their limits; recent platform changes | `references/contexts.md` |
-| Exact syntax and its traps: headings and anchors, lists, tables, code, links, images, dark mode, alerts, footnotes, HTML, escaping | `references/syntax.md` |
-| Mermaid, maps, 3D models and math | `references/diagrams-and-math.md` |
+| What works in files, comments, wikis and releases; autolinks, mentions, closing keywords, attachments and their limits; artifacts, job summaries, wikis; recent platform changes | `references/contexts.md` |
+| Exact syntax and its traps: headings and anchors, lists, tables, links, images, dark mode, alerts, footnotes, HTML, escaping | `references/syntax.md` |
+| Code in a line and in blocks: languages, diffs, terminal colors, links inside code, code in tables, side by side | `references/code.md` |
+| Mermaid types and traps, maps, 3D models, formulas and the commands GitHub supports | `references/diagrams-and-math.md` |
 | README, community files, issue forms, pull requests, release notes, profile pages; structure, style and accessibility | `references/documents.md` |
 
 ## Templates

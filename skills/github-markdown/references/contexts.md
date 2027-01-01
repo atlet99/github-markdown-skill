@@ -18,7 +18,13 @@ Facts come from GitHub Docs, read on 2027-01-02, unless marked *tested*: those w
 | Permalink to lines shows the code | No | Yes, same repository only | No |
 | Relative links and images | Yes | Images through `../blob/`, see `references/syntax.md` | Use full URLs |
 
-If a place is not listed, such as release notes or a project description, check by rendering or say that it is not verified.
+More places that take Markdown:
+
+- **Job summary of a workflow:** append to `$GITHUB_STEP_SUMMARY` with `>>`; a single `>` erases what the step wrote before. At most 1 MiB per step, or the upload fails. Source: [workflow commands](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#adding-a-job-summary).
+- **Milestone descriptions, project READMEs and project status updates.**
+- **Release notes:** everyone mentioned with `@` appears in the Contributors section.
+
+If a place is not listed, such as the description of a repository, check by rendering or say that it is not verified.
 
 Markdown also does not work in the titles of issues and pull requests, and a backslash is shown there as is.
 
@@ -52,7 +58,13 @@ Source: [linking a pull request to an issue](https://docs.github.com/en/issues/t
 
 ## Attachments
 
-Files are attached in the browser, by dragging or pasting. GitHub puts the link into the text.
+In the browser, drag or paste a file and GitHub puts the link into the text. Images and videos can also be attached with `gh issue` and `gh pr` (`create`, `edit`, `comment`), which needs push access:
+
+```bash
+gh pr comment 12 --body-file report.md --attach shots/before.png
+```
+
+If the text already contains `![Before](shots/before.png)`, `gh` replaces the path with the uploaded address. Otherwise the file goes to the end; `--attach 'a.png#Alt text'` sets its alt text. A video becomes a player only as `![](demo.mp4)` in a paragraph of its own.
 
 | Type | Limit |
 |---|---|
@@ -62,12 +74,28 @@ Files are attached in the browser, by dragging or pasting. GitHub puts the link 
 
 In a public repository anyone can open an attachment without signing in. In a private one, only people with access.
 
-Source: [attaching files](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files).
+Sources: [attaching files](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files), [with `gh`](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli).
+
+## Artifacts of issues and pull requests
+
+Public preview as of January 2027, so check the documentation before use. Publishing one is posting: ask first.
+
+- **Issue:** a Markdown document, plan, link or HTML page kept next to the issue, with version history. It suits a plan or research that would get lost in comments. `gh issue artifact` needs GitHub CLI 2.103.0 or newer. Deleting one also deletes its history. Source: [issue artifacts](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues).
+- **Pull request:** a Markdown or HTML report in the Artifacts tab, such as test results or screenshots, tied to a commit. It needs the `github/gh-pr-artifact` extension. Source: [pull request artifacts](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts).
+
+## Wikis
+
+- A wiki is a separate repository, `OWNER/REPO.wiki.git`. Only its default branch is shown.
+- The file name is the page title. Do not use `\ / : * ? " < > |` in it. `_Sidebar.md` and `_Footer.md` appear on every page.
+- Search engines index only wikis that have at least 500 stars and do not allow public editing. For documentation that must be found, use files or GitHub Pages.
+
+Source: [wikis](https://docs.github.com/en/communities/documenting-your-project-with-wikis/about-wikis).
 
 ## Files GitHub looks for
 
 - README: shown from `.github/`, then the root, then `docs/`. The first one found wins, so a README in `.github/` hides the one in the root. Content beyond 500 KiB is cut off.
 - Community files (`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `ACCESSIBILITY.md`): the same three places. If a repository has none, GitHub uses the one from the owner's public repository named `.github`.
+- Markdown and Mermaid previews: normally up to 2 MB, and complex files may time out earlier ([limits](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits)).
 - Templates work only from the default branch.
 
 Sources: [READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes), [default community files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file).
@@ -81,6 +109,8 @@ Sources: [READMEs](https://docs.github.com/en/repositories/managing-your-reposit
 | Issue forms cannot take files | They have an [`upload` field](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema#upload) |
 | Nowhere to state accessibility | [`ACCESSIBILITY.md`](https://github.blog/changelog/2026-10-01-accessibility-statements-highlighted-on-repository-overview/) is shown on the repository page since October 2026. GitHub Enterprise Server: from 3.24 |
 | Alerts can have a custom title or sit in `<details>` | They cannot (*tested*) |
+| `` $`...`$ `` and `math` are the same as `$...$` and `$$` | Markdown damages the latter, see `references/diagrams-and-math.md` |
+| Mermaid on GitHub is years behind | It was 12.4.1 on 2027-01-02 (*tested*) |
 | Footnotes do not work in alerts or tables | They do (*tested*) |
 
 GitHub Enterprise Server gets features later. If the user is on it, switch the documentation page to their version.

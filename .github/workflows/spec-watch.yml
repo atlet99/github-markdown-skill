@@ -1,7 +1,7 @@
-name: Watch the Agent Skills specification
+name: Watch the specification and GitHub docs
 
-# Dependabot cannot follow a document, so this does: it opens an issue when the
-# specification changes after the commit that tests/agent_skills.py was written for.
+# Dependabot cannot follow a document, so this does. It opens an issue when the Agent Skills
+# specification or the GitHub documentation changes after the commit we reviewed.
 on:
   schedule:
     - cron: '41 6 * * 1'
@@ -19,7 +19,15 @@ defaults:
 
 jobs:
   watch:
-    name: Compare with upstream
+    name: ${{ matrix.title }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - script: check_spec.py
+            title: Agent Skills specification has changed
+          - script: check_docs.py
+            title: GitHub documentation has changed
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -35,9 +43,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TITLE: Agent Skills specification has changed
+          SCRIPT: ${{ matrix.script }}
+          TITLE: ${{ matrix.title }}
         run: |
-          python3 .github/scripts/check_spec.py > report.md
+          python3 ".github/scripts/$SCRIPT" > report.md
           if [ ! -s report.md ]; then
             echo "No changes to review" >> "$GITHUB_STEP_SUMMARY"
             exit 0

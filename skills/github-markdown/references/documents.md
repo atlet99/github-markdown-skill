@@ -76,11 +76,16 @@ A form is `.github/ISSUE_TEMPLATE/NAME.yml` on the default branch. Required keys
 
 - GitHub silently drops a label that does not exist in the repository.
 - A `textarea` with `render` does not accept attachments or Markdown.
-- Each `id` must be unique.
+- Each `id` must be unique, and so must each `label`. Without an `id`, labels that differ only in punctuation (`Name` and `Name?`) collide.
+- Put `"Yes"`, `"No"`, `"on"` and the like in quotes: YAML turns them into true and false, and GitHub rejects the form.
+- At least one field must not be `markdown`. No `---` between the header and `body`.
+- The chooser sorts templates by file name, `.yml` before `.md`. Number them to set the order: `1-bug.yml`, or `01-` from ten on.
 - Require only what you cannot work without. Every required field costs reports.
 - `config.yml` in the same directory sets `blank_issues_enabled` and links in `contact_links`.
 
-Source: [form schema](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema), [issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms).
+A discussion form has the same fields. It is `.github/DISCUSSION_TEMPLATE/CATEGORY_SLUG.yml`, with `body` required and only `title` and `labels` as other keys.
+
+Sources: [form schema](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema), [issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms), [validation errors](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/common-validation-errors-when-creating-issue-forms), [discussion forms](https://docs.github.com/en/discussions/managing-discussions-for-your-community/syntax-for-discussion-category-forms).
 
 ## Pull requests
 
@@ -97,6 +102,7 @@ Source: [form schema](https://docs.github.com/en/communities/using-templates-to-
 - Write about the effect: "Large files no longer run out of memory", not "Refactor buffer".
 - For every breaking change, say what to do.
 - Link pull requests, and the full comparison: `https://github.com/OWNER/REPO/compare/v1.0.0...v1.1.0`.
+- GitHub can generate a list of pull requests by label. `.github/release.yml` sets its groups (`changelog.categories`, with `"*"` as the label of the last one) and what to leave out (`changelog.exclude`). Source: [generated notes](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes).
 
 ## Profile page
 
