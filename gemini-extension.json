@@ -1,5 +1,5 @@
 {
   "name": "github-markdown-skill",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Agent skill for writing, reviewing and fixing GitHub Flavored Markdown: READMEs, issues, pull requests, diagrams and templates."
 }
