@@ -1,6 +1,6 @@
 # Code: inline and in blocks
 
-What GitHub does with code, including what its documentation does not mention. Everything marked *tested* was rendered with GitHub's Markdown API on 2027-01-02. Sources: [code blocks](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks), [languages](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml).
+What GitHub does with code, including what its documentation does not mention. Everything marked *tested* was rendered with GitHub's Markdown API or on a file page of github.com on 2027-01-02. Sources: [code blocks](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks), [languages](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml).
 
 Contents: [which form](#which-form), [inline code](#inline-code), [blocks](#blocks), [languages](#languages), [diff](#showing-a-change), [colored output](#colored-terminal-output), [links and emphasis inside code](#links-and-emphasis-inside-code), [tables](#code-in-a-table), [pointing at real code](#pointing-at-real-code)
 
@@ -50,7 +50,7 @@ The word after the fence is a name, alias or file extension from Linguist, in an
 | For | Write | Note (*tested*) |
 |---|---|---|
 | Commands to copy | `bash`, `powershell` | Without prompts |
-| A session with prompts and output | `console` | Only the commands are highlighted. `pycon` for Python |
+| A session with prompts and output | `console` | What exactly gets color varies. `pycon` for Python |
 | JSON with comments | `jsonc` | |
 | HTTP request or response | `http` | |
 | File with environment variables | `dotenv` | |
@@ -77,7 +77,7 @@ These also exist and are rarely used: `regex`, `gitignore`, `codeowners`, `ssh-c
 
 ## Colored terminal output
 
-An `ansi` block shows the escape codes of a terminal as colors (*tested*, also on a file page). GitHub's documentation does not mention it, so it may change. The block needs the real escape character, U+001B, which copying from a terminal window loses: write the output to a file, for example with `ls --color=always > out.txt`. Without color the text must still make sense.
+An `ansi` block shows the escape codes of a terminal as colors (*tested*, also on a file page). GitHub's documentation does not mention it, so it may change. The block needs the real escape character, U+001B, which copying from a terminal window loses: write the output to a file, for example with `ls --color=always > out.txt`. Use text colors and bold; a colored background can hide the text (*tested*). Without color the text must still make sense.
 
 ## Links and emphasis inside code
 
@@ -98,7 +98,7 @@ There is no highlighting then. Write `<` as `&lt;` and `&` as `&amp;`. In a sent
 A fence does not work in a Markdown table. Three ways out, best first:
 
 1. Short code: inline, with `\|` for a pipe.
-2. Several lines: `<pre lang="js">let a = 1<br>let b = 2</pre>` in the cell. It is highlighted (*tested*).
+2. Several lines: `<pre lang="js">let a = 1&#10;let b = 2</pre>` in the cell, highlighted (*tested*). The line break is `&#10;`: with a language or `<code>` inside, `<br>` disappears and the lines run together.
 3. Two versions side by side: an HTML table with fences, with blank lines around each of them (*tested*):
 
 ````markdown

@@ -41,7 +41,8 @@ Paths starting with `scripts/`, `references/` and `assets/` are relative to the 
 | A blank line after `</summary>` and after any opening HTML block tag | Otherwise the Markdown inside stays plain text |
 | In a file, end a line with `\` for a line break. In comments every newline is already a break: do not wrap paragraphs there | The two places treat newlines differently |
 | Formulas: `` $`...`$ `` in a line and a `math` block on its own. Plain `$...$` only without backslashes before punctuation, never `$$` | Markdown removes `\` before `{`, `,`, `%` and another `\` |
-| In Mermaid, quote labels with brackets or quotes: `a["f(x)"]`; never name a node `end` | An error box appears instead of the diagram |
+| In a `math` block put spaces around `<`: `a < b` | `a<b` loses everything after `a` |
+| In Mermaid, quote labels with brackets or quotes: `a["f(x)"]`; never name a node with a keyword such as `end`, `class` or `style` | An error box appears instead of the diagram |
 | Escape a pipe inside a table cell as `\|`, also inside code | It splits the cell, and the rest of the row moves or disappears |
 | Give every code block a language, `text` if there is none. Wrap a block that contains a fence in a longer fence | Highlighting, and blocks that do not end early |
 | Relative links for files of the same repository; no branch URLs | They work on every branch and in clones |

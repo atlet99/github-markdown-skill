@@ -40,6 +40,17 @@ BAD_MACRO = re.compile(
     r"\\(operatorname|unicode|colorbox|fcolorbox|phantom"
     r"|newcommand|def|require|bm|href|bbox|style|cssId|includegraphics|SI|dv)(?![a-zA-Z])"
 )
+# Mermaid flowcharts: words that cannot be the name of a node, and labels that need quotes.
+KEYWORD_NODE = re.compile(
+    r"[-=.]+[->ox]\s*(?:\|[^|]*\|\s*)?"
+    r"(end|class|style|click|graph|subgraph|classDef|linkStyle|call|href|interpolate)(?![\w-])"
+)
+UNQUOTED_LABEL = re.compile(
+    r"""\w\[(?![\[(/\\"])[^\]"]*[(\[{"]"""
+    r"""|\w\[/[^\]"]*[^/\\\]"]\]"""
+    r"""|\w\{(?![{"])[^}"]*[(\[{"]"""
+    r"""|[->ox=.]\|(?!\s*")[^|"]*[(\[{"]"""
+)
 ATTRIBUTE = re.compile(r"<(?:a|img|source)\b[^>]*?\s(?:href|src|srcset)=[\"']([^\"'\s]+)")
 
 
@@ -242,12 +253,14 @@ def check_blocks(blocks):
         for number, line in enumerate(content, start + 1):
             if language == "math":
                 yield from check_macros(number, line)
+                if re.search(r"<[a-zA-Z]", line):
+                    yield number, "error", "math: < before a letter hides the rest; add a space"
             if language == "mermaid" and "$$" in line:
                 yield number, "error", "mermaid: math in a label is shown empty"
-            if flowchart and re.search(r"[-=.]+[->ox]\s*(\|[^|]*\|\s*)?end\b", line):
-                yield number, "error", "mermaid: a node cannot be named end in lowercase"
-            if flowchart and re.search(r"\w\[(?![\[(/\\\"])[^\]\"]*[(\[\"]", line):
-                yield number, "error", "mermaid: put a label with brackets or quotes in quotes"
+            if flowchart and (match := KEYWORD_NODE.search(line)):
+                yield number, "error", f"mermaid: a node cannot be named {match[1]}"
+            if flowchart and UNQUOTED_LABEL.search(line):
+                yield number, "error", "mermaid: put this label in quotes"
 
 
 def check_math(lines, clean):
@@ -255,6 +268,8 @@ def check_math(lines, clean):
     for number, line in enumerate(clean, 1):
         text = line.strip()
         if text == "$$":
+            if not opened and number > 1 and clean[number - 2].strip():
+                yield number, "error", "math: $$ needs an empty line before it"
             opened = 0 if opened else number
         elif opened:
             yield from check_macros(number, line)
@@ -308,6 +323,8 @@ def check_file(path):
                 found.append((number, "error", f"footnote: [^{name}] has no definition"))
         if re.search(r"!\[\s*\]\(", line) or re.search(r"<img\b(?![^>]*\balt=)[^>]*>", line):
             found.append((number, "warning", "image: no alt text"))
+        if re.search(r"<pre\b[^>]*(\blang=[^>]*>|><code>).*<br", line):
+            found.append((number, "error", "code: <br> disappears in highlighted <pre>; use &#10;"))
         following = clean[number].strip() if number < len(clean) else ""
         if line.rstrip().endswith("</summary>") and following and not following.startswith("<"):
             found.append((number, "error", "details: needs a blank line after </summary>"))
