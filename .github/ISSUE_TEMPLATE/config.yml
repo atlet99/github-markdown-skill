@@ -1,0 +1,8 @@
+blank_issues_enabled: false # every issue needs a type and a version
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/atlet99/github-markdown-skill/security/advisories/new
+    about: Report security problems privately, not in a public issue.
+  - name: Install, update or roll back
+    url: https://github.com/atlet99/github-markdown-skill/blob/main/docs/install.md
+    about: Commands for every supported agent.

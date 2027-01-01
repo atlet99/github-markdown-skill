@@ -1,0 +1,60 @@
+name: Installation problem
+description: The skill does not install, update, roll back or activate in an agent
+labels: [bug, 'area: installation', needs triage]
+body:
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - Claude Code
+        - Codex
+        - GitHub Copilot CLI
+        - VS Code
+        - Gemini CLI
+        - Antigravity
+        - Cursor
+        - OpenCode
+        - Pi
+        - Kiro
+        - Roo Code
+        - Other (name it below)
+    validations:
+      required: true
+  - type: input
+    id: agent-version
+    attributes:
+      label: Agent version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands and output
+      description: Everything you ran and what it printed. Remove tokens and other private data.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Blocks my work or creates a security risk
+        - Wrong result, but there is a workaround
+        - Minor or cosmetic
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: The `version` field in `SKILL.md`. Leave empty if you use the latest release; it will be filled in.
+      placeholder: 1.2.3
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched [existing issues](https://github.com/atlet99/github-markdown-skill/issues?q=is%3Aissue) and found no duplicate.
+          required: true

@@ -1,0 +1,65 @@
+name: Bug in a script or template
+description: check.py or a template does not work
+labels: [bug, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: Remove tokens, internal host names and other private data before posting.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - check.py
+        - Template
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The command you ran and the Markdown that causes the problem, or the template and your changes to it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Actual output
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and Python version. Mention GitHub Enterprise Server if you use it.
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Blocks my work or creates a security risk
+        - Wrong result, but there is a workaround
+        - Minor or cosmetic
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: The `version` field in `SKILL.md`. Leave empty if you use the latest release; it will be filled in.
+      placeholder: 1.2.3
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched [existing issues](https://github.com/atlet99/github-markdown-skill/issues?q=is%3Aissue) and found no duplicate.
+          required: true

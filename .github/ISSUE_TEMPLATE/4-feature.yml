@@ -1,0 +1,47 @@
+name: Feature request
+description: A new rule, template, script option or supported agent
+labels: [enhancement, needs triage]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What should change?
+      options:
+        - Rules or guidance
+        - Scripts
+        - Templates
+        - Supported agents or installation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can you not do today, or what does your agent get wrong without it?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Links and alternatives
+      description: GitHub documentation, example documents, other approaches.
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: The `version` field in `SKILL.md`. Leave empty if you use the latest release; it will be filled in.
+      placeholder: 1.2.3
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched [existing issues](https://github.com/atlet99/github-markdown-skill/issues?q=is%3Aissue) and found no duplicate.
+          required: true

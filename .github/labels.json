@@ -1,0 +1,29 @@
+[
+  {"name": "bug", "color": "d73a4a", "description": "Something isn't working"},
+  {"name": "enhancement", "color": "a2eeef", "description": "New feature or request"},
+  {"name": "question", "color": "d876e3", "description": "How to use the skill"},
+  {"name": "documentation", "color": "0075ca", "description": "Improvements or additions to documentation"},
+
+  {"name": "needs triage", "color": "fbca04", "description": "Not reviewed by a maintainer yet"},
+  {"name": "needs info", "color": "f9d0c4", "description": "Waiting for the author; closed after 28 days without an answer"},
+  {"name": "confirmed", "color": "0e8a16", "description": "Reproduced or accepted; never expires"},
+  {"name": "stale", "color": "cccccc", "description": "No activity; closed 14 days after this label"},
+  {"name": "keep open", "color": "006b75", "description": "Never marked as stale"},
+  {"name": "possible duplicate", "color": "e6e6fa", "description": "Looks like an earlier issue; a maintainer decides"},
+
+  {"name": "duplicate", "color": "cfd3d7", "description": "This issue or pull request already exists"},
+  {"name": "invalid", "color": "e4e669", "description": "This doesn't seem right"},
+  {"name": "wontfix", "color": "ffffff", "description": "This will not be worked on"},
+  {"name": "help wanted", "color": "008672", "description": "Extra attention is needed"},
+  {"name": "good first issue", "color": "7057ff", "description": "Good for newcomers"},
+
+  {"name": "impact: high", "color": "b60205", "description": "Blocks work or creates a security risk, as reported"},
+  {"name": "impact: medium", "color": "d93f0b", "description": "Wrong result with a workaround, as reported"},
+  {"name": "impact: low", "color": "fef2c0", "description": "Minor or cosmetic, as reported"},
+
+  {"name": "area: guidance", "color": "c5def5", "description": "SKILL.md and references: rules, facts, examples"},
+  {"name": "area: scripts", "color": "c5def5", "description": "check.py"},
+  {"name": "area: templates", "color": "c5def5", "description": "README, pull request and issue form templates in assets"},
+  {"name": "area: installation", "color": "c5def5", "description": "Manifests, marketplaces, install and update in agents"},
+  {"name": "area: release", "color": "c5def5", "description": "CI, releases, signing and repository checks"}
+]

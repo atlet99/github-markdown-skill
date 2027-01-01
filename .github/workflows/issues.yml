@@ -1,0 +1,51 @@
+name: Triage issues
+
+# Issue text is untrusted: the script reads it from the event file and the API,
+# so nothing from an issue is ever a part of a command.
+on:
+  issues:
+    types: [opened, edited, reopened, closed, labeled]
+  issue_comment: # zizmor: ignore[dangerous-triggers] runs only the script from main
+    types: [created]
+
+permissions: {}
+
+cache-mode: none
+
+concurrency:
+  group: issue-${{ github.event.issue.number }}
+  queue: max # a waiting run must not be replaced by a newer one
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  triage:
+    name: Label, check version and duplicates
+    # Comments matter only from the author of an issue that waits for an answer. Labels matter
+    # only when they are a maintainer's decision, which ends `needs triage`.
+    if: >-
+      ${{ github.event_name == 'issue_comment'
+      && !github.event.issue.pull_request
+      && github.event.comment.user.id == github.event.issue.user.id
+      && (contains(github.event.issue.labels.*.name, 'needs info') || contains(github.event.issue.labels.*.name, 'stale'))
+      || github.event_name == 'issues'
+      && (github.event.action != 'labeled'
+      || contains(fromJSON('["confirmed", "needs info", "duplicate", "invalid", "wontfix", "help wanted", "good first issue", "keep open"]'), github.event.label.name)) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write # labels, the version in the description, one comment, reopening
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Triage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 .github/scripts/triage_issue.py

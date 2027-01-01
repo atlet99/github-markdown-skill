@@ -1,0 +1,66 @@
+name: Triage pull requests
+
+# A pull_request run has a read-only token for forks and Dependabot, and GitHub blocks
+# pull_request_target in public repositories by default. This run has a write token, so it
+# must never check out, download or execute anything from the pull request.
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] uses only the API, no code or artifacts
+    workflows: [Validate]
+    types: [requested]
+
+permissions: {}
+
+cache-mode: none
+
+concurrency:
+  group: triage-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  triage:
+    name: Label and assign
+    if: ${{ github.event.workflow_run.event == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write # add labels and the assignee
+    timeout-minutes: 5
+    steps:
+      - name: Label by title and changed files, assign the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # The event does not name the pull request when it comes from a fork.
+          numbers="$(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.sha == env.HEAD_SHA) | .number')"
+          for number in $numbers; do
+            title="$(gh api "repos/$GH_REPO/pulls/$number" --jq .title)"
+            files="$(gh api --paginate "repos/$GH_REPO/pulls/$number/files?per_page=100" --jq '.[].filename')"
+            labels=()
+            case "$title" in
+              '[FEATURE]'* | '[ADD]'*) labels+=(enhancement) ;;
+              '[FIX]'* | '[BUGFIX]'*) labels+=(bug) ;;
+              '[DOCS]'*) labels+=(documentation) ;;
+            esac
+            add() {
+              if grep -qE "$2" <<< "$files"; then labels+=("$1"); fi
+            }
+            add 'area: guidance' '^skills/github-markdown/(SKILL\.md|references/)'
+            add 'area: scripts' '^skills/github-markdown/scripts/'
+            add 'area: templates' '^skills/github-markdown/assets/'
+            add 'area: installation' '^(\.claude-plugin/|\.agents/|plugin\.json$|gemini-extension\.json$|package\.json$|opencode\.js$|docs/install\.md$)'
+            add 'area: release' '^(\.github/|tests/|cliff\.toml$|requirements\.)'
+
+            args=()
+            for label in "${labels[@]}"; do args+=(-f "labels[]=$label"); done
+            if [ "${#args[@]}" -gt 0 ]; then
+              gh api --silent "repos/$GH_REPO/issues/$number/labels" "${args[@]}"
+            fi
+            gh api --silent "repos/$GH_REPO/issues/$number/assignees" -f "assignees[]=$GITHUB_REPOSITORY_OWNER"
+            echo "#$number: ${labels[*]:-no labels}" >> "$GITHUB_STEP_SUMMARY"
+          done

@@ -1,0 +1,24 @@
+name: Question
+description: How to use the skill, or anything the other forms do not cover
+labels: [question, needs triage]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What do you want to achieve, and what have you tried? Remove tokens and other private data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: The `version` field in `SKILL.md`. Leave empty if you use the latest release; it will be filled in.
+      placeholder: 1.2.3
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched [existing issues](https://github.com/atlet99/github-markdown-skill/issues?q=is%3Aissue) and found no duplicate.
+          required: true

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+
+# Packed skill archives; the source lives in skills/
+*.skill
+*.zip
+
+# Local agent state and test installs of the skill
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+/.claude/skills/
+# Only the Codex marketplace; the negations also override a global ignore of .agents/
+!/.agents/
+/.agents/*
+!/.agents/plugins/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

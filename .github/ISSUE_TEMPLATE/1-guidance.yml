@@ -1,0 +1,47 @@
+name: Wrong or outdated guidance
+description: The skill states something incorrect, or GitHub has changed how Markdown works
+labels: [bug, 'area: guidance', needs triage]
+body:
+  - type: textarea
+    id: statement
+    attributes:
+      label: What does the skill say?
+      description: Quote the text or the Markdown your agent produced, and name the file if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is correct?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to GitHub documentation, the changelog or a page on GitHub that shows it.
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Blocks my work or creates a security risk
+        - Wrong result, but there is a workaround
+        - Minor or cosmetic
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: The `version` field in `SKILL.md`. Leave empty if you use the latest release; it will be filled in.
+      placeholder: 1.2.3
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched [existing issues](https://github.com/atlet99/github-markdown-skill/issues?q=is%3Aissue) and found no duplicate.
+          required: true
