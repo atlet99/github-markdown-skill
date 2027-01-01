@@ -1,0 +1,53 @@
+name: Watch the Agent Skills specification
+
+# Dependabot cannot follow a document, so this does: it opens an issue when the
+# specification changes after the commit that tests/agent_skills.py was written for.
+on:
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  watch:
+    name: Compare with upstream
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write # open or update the issue
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Report changes in an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Agent Skills specification has changed
+        run: |
+          python3 .github/scripts/check_spec.py > report.md
+          if [ ! -s report.md ]; then
+            echo "No changes to review" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          number="$(gh issue list --state open --limit 200 --json number,title \
+            --jq '[.[] | select(.title == env.TITLE) | .number][0] // empty')"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file report.md
+          else
+            gh issue create --title "$TITLE" --body-file report.md \
+              --label enhancement --label 'needs triage' --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi

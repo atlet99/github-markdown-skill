@@ -1,0 +1,22 @@
+[
+  { "query": "the install section of our readme is a mess, can you clean it up", "should_trigger": true },
+  { "query": "write a github readme with badges for this project", "should_trigger": true },
+  { "query": "my mermaid chart shows \"Unable to render rich display\" on github", "should_trigger": true },
+  { "query": "why does the link to #installation in the docs not jump anywhere", "should_trigger": true },
+  { "query": "make the logo switch when people use github in dark mode", "should_trigger": true },
+  { "query": "we need a bug report form for our repo so people stop sending empty issues", "should_trigger": true },
+  { "query": "open a github issue describing the login bug we just found", "should_trigger": true },
+  { "query": "turn these commit messages into release notes for v2.3", "should_trigger": true },
+  { "query": "the yellow warning box in CONTRIBUTING.md is displayed as a normal quote", "should_trigger": true },
+  { "query": "put this comparison into a table, one cell has a | in it and the row breaks", "should_trigger": true },
+  { "query": "convert this markdown report to a word document", "should_trigger": false },
+  { "query": "write a python function that parses markdown headings into a tree", "should_trigger": false },
+  { "query": "make my tests run on every pull request, repo is on github", "should_trigger": false },
+  { "query": "add docstrings to all public functions in utils.py", "should_trigger": false },
+  { "query": "style the blockquotes on our docusaurus site with a custom css theme", "should_trigger": false },
+  { "query": "draft an email to the team about the outage", "should_trigger": false },
+  { "query": "rebase my feature branch on main and squash the last three commits", "should_trigger": false },
+  { "query": "format this message for slack, with the links and bold text", "should_trigger": false },
+  { "query": "write the abstract of my paper in latex", "should_trigger": false },
+  { "query": "explain what the GitHub REST API returns for a pull request's mergeable_state", "should_trigger": false }
+]

@@ -1,0 +1,70 @@
+name: Close inactive issues
+
+# Only issues that wait for their author, or that a maintainer has seen but not confirmed.
+# Confirmed, assigned and not yet reviewed issues never expire.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+cache-mode: none
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  stale:
+    name: Mark and close
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write # label, comment and close
+    timeout-minutes: 10
+    steps:
+      - name: Calculate the closing date
+        id: date
+        run: echo "close=$(date -u -d '+14 days' +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Issues without an answer from the author
+        uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          only-issue-labels: needs info
+          exempt-issue-labels: keep open
+          days-before-issue-stale: 14
+          days-before-issue-close: 14
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: stale
+          stale-issue-message: >-
+            We still need more information to continue. Without an answer this issue will be
+            closed on ${{ steps.date.outputs.close }}.
+          close-issue-message: >-
+            Closed because the requested information did not arrive. If you are the author, just
+            comment here and the issue will reopen.
+          close-issue-reason: not_planned
+          operations-per-run: 100
+
+      - name: Issues without activity
+        uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          exempt-issue-labels: needs info,needs triage,confirmed,help wanted,good first issue,keep open
+          exempt-all-issue-assignees: true
+          days-before-issue-stale: 60
+          days-before-issue-close: 14
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: stale
+          stale-issue-message: >-
+            No activity for 60 days. If this still matters, leave a comment, otherwise the issue
+            will be closed on ${{ steps.date.outputs.close }}.
+          close-issue-message: >-
+            Closed after 74 days without activity. If you are the author, just comment here and
+            the issue will reopen.
+          close-issue-reason: not_planned
+          operations-per-run: 100
