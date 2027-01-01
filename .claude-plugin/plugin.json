@@ -1,7 +1,7 @@
 {
   "name": "github-markdown-skill",
   "displayName": "GitHub Markdown Skill",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Agent skill for writing, reviewing and fixing GitHub Flavored Markdown: READMEs, issues, pull requests, diagrams and templates.",
   "author": {
     "name": "Abdurakhman Rakhmankulov",
