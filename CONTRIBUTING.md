@@ -37,7 +37,7 @@ python3 -m venv .venv
    ```
 
 4. Commit. Every commit must be [signed](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits).
-5. Open a pull request titled `[TYPE] - description;`, for example `[FIX] - fix anchors of headings with emoji in checker;`. The types are listed in [CLAUDE.md](CLAUDE.md#commit-messages). The title becomes the changelog entry.
+5. Open a pull request titled `[TYPE] - description;`, for example `[FIX] - fix anchors of headings with emoji in checker;`. The types are listed in [AGENTS.md](AGENTS.md#commit-messages). The title becomes the changelog entry.
 
 Labels and the assignee are set automatically. The maintainer merges by squash.
 
@@ -146,7 +146,7 @@ The [release workflow](.github/workflows/release.yml) runs after a merge that ch
 2. writes it to `SKILL.md`, the manifests, both marketplaces, the README and `docs/install.md`, and runs the checks;
 3. signs the package, updates `CHANGELOG.md`, creates the tag and publishes the release.
 
-For a major version, the maintainer sets the number by hand in all of these files and runs `claude plugin validate . --strict` first; its only expected warning is about `CLAUDE.md`, which is meant for contributors. Mistakes are fixed in the next version.
+For a major version, the maintainer sets the number by hand in all of these files and runs `claude plugin validate . --strict` first. Mistakes are fixed in the next version.
 
 To preview the next changelog entry:
 

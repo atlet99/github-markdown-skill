@@ -1,6 +1,6 @@
 <!--
 Title: [TYPE] - description;   for example: [FIX] - fix anchors of headings with emoji in checker;
-It becomes the commit and the changelog entry. Types are listed in CLAUDE.md.
+It becomes the commit and the changelog entry. Types are listed in AGENTS.md.
 Labels and the assignee are set automatically.
 Write the issue number after "Closes #": merging then closes that issue. Use "Part of #" if
 work remains after this pull request. Delete the line if there is no issue.
