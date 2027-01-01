@@ -1,564 +1,327 @@
-# Experiment
+# Experiment 2
 
-## mm-info
-
-```mermaid
-info
-```
-
-## mm-flowchart
-
-```mermaid
----
-title: Title
----
-flowchart LR
-  accTitle: T
-  accDescr: D
-  a["f(x): #quot;r#quot;"] --> b{Ok?}
-  b -->|yes| c[(DB)] & d([Done])
-  subgraph one [Group]
-    c --> e
-  end
-  style a fill:#1f6feb,color:#fff
-```
-
-## mm-flowchart-markdown
+## nn-paren
 
 ```mermaid
 flowchart LR
-  a["`**bold** and
-  _new line_`"] --> b["x<br>y"]
+  a[f(x)] --> b
 ```
 
-## mm-flowchart-math
+## nn-colon
 
 ```mermaid
 flowchart LR
-  a["$$x^2$$"] --> b["$$\\frac{1}{2}$$"]
+  a[x: y] --> b
 ```
 
-## mm-flowchart-newshape
+## nn-hash
 
 ```mermaid
 flowchart LR
-  a@{ shape: cyl, label: "DB" } --> b@{ shape: doc, label: "Doc" }
-  a e1@--> c
-  e1@{ animate: true }
+  a[issue #1] --> b
 ```
 
-## mm-flowchart-icon
+## nn-endlabel
 
 ```mermaid
 flowchart LR
-  a[fa:fa-car Car] --> b
+  a[the end] --> b
 ```
 
-## mm-flowchart-click
+## nn-brackets
 
 ```mermaid
 flowchart LR
-  a --> b
-  click a "https://github.com/github/docs" "Docs"
+  a[x[0]] --> b
 ```
 
-## mm-flowchart-elk
+## nn-quotes
 
 ```mermaid
----
-config:
-  layout: elk
----
 flowchart LR
-  a --> b
-  a --> c
+  a[say "hi"] --> b
 ```
 
-## mm-flowchart-look
+## nn-onode
 
 ```mermaid
----
-config:
-  look: handDrawn
-  theme: neutral
----
 flowchart LR
+  a---oops --> b
+```
+
+## nn-comment
+
+```mermaid
+flowchart LR
+  %% note
   a --> b
 ```
 
-## mm-flowchart-end
-
-```mermaid
-flowchart LR
-  a --> end
-```
-
-## mm-sequence
+## nn-semicolon
 
 ```mermaid
 sequenceDiagram
-  autonumber
-  actor U as User
-  participant S as Server
-  U->>+S: Request
-  Note over U,S: Note
-  alt ok
-    S-->>U: 200
-  else error
-    S--xU: 500
-  end
-  S-->>-U: Done
+  A->>B: one; two
 ```
 
-## mm-state
+## nn-seqhash
 
 ```mermaid
-stateDiagram-v2
-  [*] --> Draft
-  Draft --> Open: submit
-  Open --> [*]
+sequenceDiagram
+  A->>B: issue #1
 ```
 
-## mm-class
+## nn-seqend
 
 ```mermaid
-classDiagram
-  class A {
-    +int id
-    +run() bool
-  }
-  A <|-- B
+sequenceDiagram
+  A->>B: end
 ```
 
-## mm-er
+## nn-init
 
 ```mermaid
-erDiagram
-  USER ||--o{ ORDER : places
-  USER {
-    int id PK
-    string name
-  }
+%%{init: {'theme':'forest'}}%%
+flowchart LR
+  a --> b
 ```
 
-## mm-gantt
+## nn-classdef
 
 ```mermaid
-gantt
-  dateFormat YYYY-MM-DD
-  section A
-  One :a1, 2027-01-01, 5d
-  Two :after a1, 3d
+flowchart LR
+  a:::hot --> b
+  classDef hot fill:#b00,color:#fff
 ```
 
-## mm-pie
+## nn-nobeta-sankey
 
 ```mermaid
-pie showData
-  title Share
-  "A" : 60
-  "B" : 40
-```
-
-## mm-gitgraph
-
-```mermaid
-gitGraph
-  commit
-  branch dev
-  commit
-  checkout main
-  merge dev tag: "v1"
-```
-
-## mm-mindmap
-
-```mermaid
-mindmap
-  root((Skill))
-    Code
-    Math
-```
-
-## mm-timeline
-
-```mermaid
-timeline
-  title History
-  2025 : One
-  2026 : Two
-```
-
-## mm-quadrant
-
-```mermaid
-quadrantChart
-  x-axis Low --> High
-  y-axis Low --> High
-  A: [0.3, 0.6]
-```
-
-## mm-journey
-
-```mermaid
-journey
-  title Day
-  section Work
-    Code: 5: Me
-```
-
-## mm-requirement
-
-```mermaid
-requirementDiagram
-  requirement r {
-    id: 1
-    text: ok
-    risk: low
-    verifymethod: test
-  }
-```
-
-## mm-c4
-
-```mermaid
-C4Context
-  Person(a, "User")
-  System(b, "System")
-  Rel(a, b, "Uses")
-```
-
-## mm-sankey
-
-```mermaid
-sankey-beta
+sankey
 A,B,10
-A,C,5
 ```
 
-## mm-xychart
+## nn-nobeta-packet
 
 ```mermaid
-xychart-beta
-  x-axis [jan, feb, mar]
-  y-axis "N" 0 --> 10
-  bar [3, 6, 9]
-  line [2, 5, 8]
+packet
+  0-15: "S"
 ```
 
-## mm-xychart-nobeta
+## nn-nobeta-block
 
 ```mermaid
-xychart
-  x-axis [jan, feb]
-  bar [3, 6]
-```
-
-## mm-block
-
-```mermaid
-block-beta
+block
   columns 2
-  a b c d
+  a b
 ```
 
-## mm-packet
+## nn-ishikawa
 
 ```mermaid
-packet-beta
-  0-15: "Source"
-  16-31: "Dest"
+ishikawa-beta
+  Problem
+    Cause
 ```
 
-## mm-architecture
+## nn-wardley
 
 ```mermaid
-architecture-beta
-  service db(database)[DB]
-  service web(server)[Web]
-  web:R --> L:db
+wardley-beta
+  title T
+  component A [0.5, 0.5]
 ```
 
-## mm-kanban
+## nn-list
 
 ```mermaid
-kanban
-  Todo
-    [Write]
-  Done
-    [Read]
+flowchart LR
+  a["1. First"] --> b["- item"]
 ```
 
-## mm-radar
+## nn-cyr
 
 ```mermaid
-radar-beta
-  axis a["A"], b["B"], c["C"]
-  curve x["X"]{3, 4, 5}
+flowchart LR
+  Узел[Начало] --> Конец[Готово]
 ```
 
-## mm-treemap
+## nn-svgid
 
 ```mermaid
-treemap-beta
-"Root"
-  "A": 10
-  "B": 20
+flowchart TD
+  a --> b
 ```
 
-## mm-zenuml
-
-```mermaid
-zenuml
-  A->B: hi
-```
-
-## mm-venn
-
-```mermaid
-venn-beta
-  set A
-  set B
-  union A,B
-```
-
-## mm-treeview
-
-```mermaid
-treeView-beta
-  "src"
-    "main.py"
-```
-
-[^1]: note $x$
-
-## ma-inline
-
-$x^2$
-
-## ma-backtick
-
-$`\{a\} \\ b`$
-
-## ma-plain backslash
-
-$\{a\}$
-
-## ma-quoted
-
-"$x$"
-
-## ma-paren
-
-($x$)
-
-## ma-bracket
-
-[$x$]
-
-## ma-table
-
-
-
-## ma-footnote
-
-a[^1]
-
-## ma-color
-
-$`{\color{red}x}`$ $`\textcolor{blue}{y}`$
-
-## ma-newcommand
-
-$`\newcommand{\R}{\mathbb{R}} \R`$
-
-## ma-newcommand later
-
-$`\R`$
-
-## ma-text
-
-$`\text{если } x > 0`$
-
-## ma-unicode
-
-$`\unicode{x2713}`$
-
-## ma-href
-
-$`\href{https://github.com}{x}`$
-
-## ma-operatorname
-
-$`\operatorname{argmin}_x`$
-
-## ma-ce
-
-$`\ce{H2O}`$
-
-## ma-require
-
-$`\require{cancel}\cancel{x}`$
-
-## ma-cancel
-
-$`\cancel{x}`$
-
-## ma-bbox
-
-$`\bbox[yellow]{x}`$
-
-## ma-boxed
-
-$`\boxed{x}`$
-
-## ma-style
-
-$`\style{color:red}{x}`$
-
-## ma-tag
-
-
-
-## ma-link
-
-[$`x`$](https://github.com)
-
-## ma-div
-
-<div>$x$</div>
-
-## ma-bm
-
-$`\boldsymbol{x}\;\mathbf{x}\;\bm{x}`$
-
-## ma-price
-
-$5, or 7$ now
-
-## ma-lt
-
-$a<b$ and $`a<b`$
-
-## mb-aligned
+## tt-mathop
 
 ```math
-\begin{aligned}
-a &= b + c \\
-  &= d
-\end{aligned}
+\mathop{\mathrm{argmin}}_x f
 ```
 
-## mb-align
+## tt-mathrm
+
+```math
+\mathrm{argmin}\,x
+```
+
+## tt-underbrace
+
+```math
+\underbrace{a+b}_{n}
+```
+
+## tt-xrightarrow
+
+```math
+\xrightarrow{k}
+```
+
+## tt-ce2
+
+```math
+\ce{2H2 + O2 -> 2H2O}
+```
+
+## tt-def
+
+```math
+\def\R{x}\R
+```
+
+## tt-dv
+
+```math
+\dv{x}{y}
+```
+
+## tt-pu
+
+```math
+\pu{5 kg}
+```
+
+## tt-SI
+
+```math
+\SI{5}{kg}
+```
+
+## tt-colorbox
+
+```math
+\colorbox{yellow}{x}
+```
+
+## tt-fcolorbox
+
+```math
+\fcolorbox{red}{white}{x}
+```
+
+## tt-mathscr
+
+```math
+\mathscr{L}\,\mathfrak{g}\,\mathbb{R}\,\mathcal{O}
+```
+
+## tt-array
+
+```math
+\begin{array}{c|c}
+a & b \\ \hline
+c & d
+\end{array}
+```
+
+## tt-gather
+
+```math
+\begin{gather}
+a \\
+b
+\end{gather}
+```
+
+## tt-eqref
+
+```math
+x \label{z} \tag{1}
+\eqref{z}
+```
+
+## tt-lim
+
+```math
+\lim_{x\to 0}\sup_n \Pr\gcd
+```
+
+## tt-small
+
+```math
+{\small x}\,{\large x}
+```
+
+## tt-phantom
+
+```math
+\phantom{x}y
+```
+
+## tt-mathchoice
+
+```math
+\enclose{circle}{x}
+```
+
+## tt-verb
+
+```math
+\verb|x|
+```
+
+## tt-cssId
+
+```math
+\cssId{a}{x}
+```
+
+## tt-includegraphics
+
+```math
+\includegraphics{x}
+```
+
+## tt-substack
+
+```math
+\sum_{\substack{i<n\\ j<m}} a
+```
+
+## tt-bold
+
+```math
+\pmb{x}\,\boldsymbol{x}
+```
+
+## tt-align tag
 
 ```math
 \begin{align}
-a &= b \\
-c &= d
+a &= b \tag{A} \\
+c &= d \notag
 \end{align}
 ```
 
-## mb-cases
+## tt-degree
 
 ```math
-f(x) = \begin{cases}
-1 & x > 0 \\
-0 & \text{otherwise}
-\end{cases}
+90^\circ, 5\,\mathrm{m/s^2}
 ```
 
-## mb-pmatrix
+## tt-char
 
 ```math
-\begin{pmatrix}
-1 & 2 \\
-3 & 4
-\end{pmatrix}
+\char65
 ```
 
-## mb-tag
-
-```math
-x = 1 \tag{1}
-```
-
-## mb-label
-
-```math
-\begin{equation}
-x = 1 \label{eq:a}
-\end{equation}
-```
-
-## mb-cd
-
-```math
-\begin{CD}
-A @>f>> B
-\end{CD}
-```
-
-## mb-tikz
-
-```math
-\begin{tikzpicture}
-\draw (0,0);
-\end{tikzpicture}
-```
-
-## mb-blank
-
-```math
-x = 1
-
-y = 2
-```
-
-## mb-dd
-
-$$
-\begin{pmatrix}
-1 & 2 \\
-3 & 4
-\end{pmatrix}
-$$
-
-## mb-dd1
-
-$$\begin{pmatrix}1 & 2 \\ 3 & 4\end{pmatrix}$$
-
-## mb-table
-
-| a | b |
-| --- | --- |
-| $`\vert x \vert`$ | $`\|x\|`$ |
-
-## co-ansi
-
-```ansi
-[31mred[0m [1;32mgreen[0m
-```
-
-## co-swatch
-
-`#0969DA`
-
-## gj
-
-```geojson
-{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Almaty","marker-color":"#d00"},"geometry":{"type":"Point","coordinates":[76.95,43.24]}}]}
-```
-
-## stl
-
-```stl
-solid t
-facet normal 0 0 1
-outer loop
-vertex 0 0 0
-vertex 1 0 0
-vertex 0 1 0
-endloop
-endfacet
-endsolid
-```
