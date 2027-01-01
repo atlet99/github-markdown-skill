@@ -29,6 +29,7 @@ HEADING = re.compile(r"^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$")
 ALERT = re.compile(r"^([\s>]*(?:[-*+]\s+)?)>\s*\[!(\w+)\](.*)$")
 DELIMITER = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 LINK = re.compile(r"(!?)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\s*(<[^>]*>|(?:[^\s()]|\([^\s()]*\))*)")
+FOOTNOTE = r"^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)*\[\^([^\]\s]+)\]:"
 DEFINITION = re.compile(r"^ {0,3}\[(?!\^)[^\]]+\]:\s*(\S+)")
 # `$` starts math after a space or an opening parenthesis, and ends it before anything but a letter.
 MATH = re.compile(r"(?<![^\s(*_~|>])(\$\$?)(?![\s$])([^$]*[^\s$\\])\1(?![\w$])")
@@ -49,9 +50,19 @@ UNQUOTED_LABEL = re.compile(
     r"""\w\[(?![\[(/\\"])[^\]"]*[(\[{"]"""
     r"""|\w\[/[^\]"]*[^/\\\]"]\]"""
     r"""|\w\{(?![{"])[^}"]*[(\[{"]"""
-    r"""|[->ox=.]\|(?!\s*")[^|"]*[(\[{"]"""
+    r"""|(?:[->=.]|[-=.][ox])\|(?!\s*")[^|"]*[(\[{"]"""
 )
 ATTRIBUTE = re.compile(r"<(?:a|img|source)\b[^>]*?\s(?:href|src|srcset)=[\"']([^\"'\s]+)")
+
+
+def read_lines(file):
+    """Return the lines with front matter left empty: GitHub shows it as a table, not as text."""
+    # Not splitlines(): it also splits at form feeds, U+2028 and similar characters.
+    lines = file.read().split("\n")
+    if lines[0].rstrip() == "---" and re.match(r"#|[\w-]+\s*:", "".join(lines[1:2])):
+        end = next((i for i, line in enumerate(lines[1:], 1) if line.rstrip() == "---"), -1)
+        lines[: end + 1] = [""] * (end + 1)
+    return lines
 
 
 def blank_out(lines):
@@ -123,7 +134,7 @@ def headings(lines, clean):
 
 def anchors(path):
     with open(path, encoding="utf-8") as file:
-        lines = file.read().splitlines()
+        lines = read_lines(file)
     clean, _, _ = blank_out(lines)
     found = set()
     for _, _, text in headings(lines, clean):
@@ -202,6 +213,18 @@ def check_tables(lines, clean):
             index += 1
 
 
+def in_list(clean, index):
+    """Tell whether an indented line belongs to a list item above it."""
+    indent = len(clean[index]) - len(clean[index].lstrip())
+    for line in reversed(clean[:index] if indent else []):
+        marker = re.match(r"\s*(?:[-*+]|\d+[.)])\s+", line)
+        if marker and len(marker[0]) <= indent:
+            return True
+        if line.strip() and not line[0].isspace():
+            return False
+    return False
+
+
 def check_alerts(clean):
     """An alert works only at the top level, with the marker alone on its line."""
     depth, previous_end = 0, None
@@ -216,7 +239,7 @@ def check_alerts(clean):
             yield index + 1, "error", f"alert: unknown type {kind}"
         elif after.strip():
             yield index + 1, "error", "alert: the text must start on the next line"
-        elif before.strip() or len(before) > 3 or depth > 0:
+        elif before.strip() or len(before) > 3 or depth > 0 or in_list(clean, index):
             yield index + 1, "error", "alert: does not work inside a list, quote or <details>"
         elif not first:
             yield index + 1, "error", "alert: must be the first line of its quote"
@@ -268,7 +291,7 @@ def check_math(lines, clean):
     for number, line in enumerate(clean, 1):
         text = line.strip()
         if text == "$$":
-            if not opened and number > 1 and clean[number - 2].strip():
+            if not opened and number > 1 and clean[number - 2].strip() not in ("", "$$"):
                 yield number, "error", "math: $$ needs an empty line before it"
             opened = 0 if opened else number
         elif opened:
@@ -301,14 +324,14 @@ def check_math(lines, clean):
 def check_file(path):
     """Return sorted (line number, severity, message) for one file."""
     with open(path, encoding="utf-8") as file:
-        lines = file.read().splitlines()
+        lines = read_lines(file)
     clean, unclosed, blocks = blank_out(lines)
     found = [*check_tables(lines, clean), *check_alerts(clean), *check_headings(lines, clean)]
     found += [*check_blocks(blocks), *check_math(lines, clean)]
     if unclosed:
         found.append((unclosed, "error", "code block is not closed"))
 
-    footnotes = set(re.findall(r"^ {0,3}\[\^([^\]\s]+)\]:", "\n".join(clean), re.M))
+    footnotes = set(re.findall(FOOTNOTE, "\n".join(clean), re.M))
     for number, line in enumerate(clean, 1):
         targets = [match[3] for match in LINK.finditer(line)] + ATTRIBUTE.findall(line)
         # A link around an image: the image is checked by itself.
@@ -326,6 +349,8 @@ def check_file(path):
         if re.search(r"<pre\b[^>]*(\blang=[^>]*>|><code>).*<br", line):
             found.append((number, "error", "code: <br> disappears in highlighted <pre>; use &#10;"))
         following = clean[number].strip() if number < len(clean) else ""
+        if line.lstrip().startswith(">"):
+            following = following.lstrip("> ")
         if line.rstrip().endswith("</summary>") and following and not following.startswith("<"):
             found.append((number, "error", "details: needs a blank line after </summary>"))
     return sorted(set(found))
