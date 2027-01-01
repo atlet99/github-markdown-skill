@@ -20,7 +20,7 @@ python3 -m venv .venv
 python3 skills/github-markdown/scripts/check.py ./*.md .github docs/install.md docs/example/README.md skills/github-markdown/SKILL.md skills/github-markdown/references
 python3 .github/scripts/resolve_action.py --verify .github skills   # needs network
 .venv/bin/zizmor .github                                # add --offline without network access
-claude plugin validate . --strict                       # before a release; not in CI
+claude plugin validate . --strict                       # before a release; not in CI. Fails only on the expected warning about CLAUDE.md
 ```
 
 `requirements.txt` is generated. Edit `requirements.in`, then run the `uv pip compile` command in its header.

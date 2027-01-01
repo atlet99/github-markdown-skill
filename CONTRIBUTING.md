@@ -146,7 +146,7 @@ The [release workflow](.github/workflows/release.yml) runs after a merge that ch
 2. writes it to `SKILL.md`, the manifests, both marketplaces, the README and `docs/install.md`, and runs the checks;
 3. signs the package, updates `CHANGELOG.md`, creates the tag and publishes the release.
 
-For a major version, the maintainer sets the number by hand in all of these files and runs `claude plugin validate . --strict` first. Mistakes are fixed in the next version.
+For a major version, the maintainer sets the number by hand in all of these files and runs `claude plugin validate . --strict` first; its only expected warning is about `CLAUDE.md`, which is meant for contributors. Mistakes are fixed in the next version.
 
 To preview the next changelog entry:
 
