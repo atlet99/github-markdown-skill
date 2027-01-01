@@ -1,4 +1,4 @@
-# Groups commits by the [TYPE] prefix described in CLAUDE.md.
+# Groups commits by the [TYPE] prefix described in AGENTS.md.
 # `extra` comes from .github/scripts/add_contributors.py and is empty without it. In release
 # notes GitHub turns every @mention into an avatar in its own Contributors section.
 
