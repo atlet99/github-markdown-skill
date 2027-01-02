@@ -4,10 +4,14 @@
 Usage:
   check.py README.md docs
   check.py .
+  check.py --comment body.md
 
 Reads files and, in directories, every *.md inside. Changes nothing and uses no network:
 external links are not checked. Of Mermaid and math only the known traps are found, so look at the
 rendered diagram or formula anyway.
+
+--comment is for the text of an issue, pull request, comment or release: newlines, relative links,
+mentions and closing keywords work differently there than in a file.
 
 Errors are broken on GitHub. Warnings are about accessibility and GitHub's recommendations.
 
@@ -24,7 +28,7 @@ SKIPPED_DIRECTORIES = {"node_modules", "vendor", "venv", "__pycache__"}
 ALERTS = {"NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"}
 
 FENCE = re.compile(r"^(?:\s|>)*(?:(?:[-*+]|\d+[.)])\s+)*(`{3,}(?=[^`]*$)|~{3,})")
-CODE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
+CODE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
 HEADING = re.compile(r"^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$")
 ALERT = re.compile(r"^([\s>]*(?:[-*+]\s+)?)>\s*\[!(\w+)\](.*)$")
 DELIMITER = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
@@ -52,14 +56,49 @@ UNQUOTED_LABEL = re.compile(
     r"""|\w\{(?![{"])[^}"]*[(\[{"]"""
     r"""|(?:[->=.]|[-=.][ox])\|(?!\s*")[^|"]*[(\[{"]"""
 )
+# HTML elements. In `<name>` GitHub takes any other word for a tag and removes it.
+HTML = set(
+    re.findall(
+        r"\w+",
+        """
+        a abbr acronym address applet area article aside audio b base basefont bdi bdo big blink
+        blockquote body br button canvas caption center cite code col colgroup data datalist dd del
+        details dfn dialog dir div dl dt em embed fieldset figcaption figure font footer form frame
+        frameset g h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe img input ins kbd label
+        legend li link main map mark marquee math menu meta meter nav nobr noframes noscript object
+        ol optgroup option output p param path picture plaintext pre progress q rp rt ruby s samp
+        script search section select slot small source span strike strong style sub summary sup svg
+        table tbody td template textarea tfoot th thead time title tr track tt u ul var video wbr
+        xmp
+        """,
+    )
+)
+TAG = re.compile(
+    r"(?<!\\)<([a-zA-Z][a-zA-Z0-9-]*)(?:\s+[a-zA-Z_:][\w:.-]*(?:\s*=\s*[^\s>]+)?)*\s*/?>"
+)
+REFERENCE = re.compile(r"(?<![\w\]\\])\[[^\[\]]+\]\[([^\[\]^]+)\](?!\()")
+# The start of another block, which ends a table or a paragraph.
+BLOCK = re.compile(
+    r"\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|[>|]|`{3}|~{3}|[-=*_]{3,}\s*$|\[[^\]]+\]:"
+    r"|</?(?:!--|details|summary|div|p|table|t[rdh]|h[1-6r]|[uo]l|li|pre|picture|img)\b|<!--)"
+)
+CLOSING_LIST = re.compile(
+    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#\d+(?:\s*,|\s+and|\s*&)\s*#\d+", re.I
+)
+MENTION = re.compile(r"(?<![\w`/.@])@([a-zA-Z\d][a-zA-Z\d-]*(?:/[\w.-]+)?)")
+COMMENT_LIMIT = 65536
 ATTRIBUTE = re.compile(r"<(?:a|img|source)\b[^>]*?\s(?:href|src|srcset)=[\"']([^\"'\s]+)")
 
 
-def read_lines(file):
+def read_lines(file, comment=False):
     """Return the lines with front matter left empty: GitHub shows it as a table, not as text."""
     # Not splitlines(): it also splits at form feeds, U+2028 and similar characters.
     lines = file.read().split("\n")
-    if lines[0].rstrip() == "---" and re.match(r"#|[\w-]+\s*:", "".join(lines[1:2])):
+    if (
+        not comment
+        and lines[0].rstrip() == "---"
+        and re.match(r"#|[\w-]+\s*:", "".join(lines[1:2]))
+    ):
         end = next((i for i, line in enumerate(lines[1:], 1) if line.rstrip() == "---"), -1)
         lines[: end + 1] = [""] * (end + 1)
     return lines
@@ -69,6 +108,7 @@ def blank_out(lines):
     """Return the lines with code and HTML comments replaced by spaces, the unclosed fence, and
     the code blocks as (line number, language, lines)."""
     result, blocks, fence, opened, comment = [], [], "", 0, False
+    lines, paragraph, indented = list(lines), 0, False
     for number, line in enumerate(lines, 1):
         if fence:
             closing = line.strip().lstrip("> ")
@@ -84,7 +124,29 @@ def blank_out(lines):
             blocks.append((number, language[0].lower() if language else "", []))
             result.append("")
             continue
-        line = CODE.sub(lambda match: " " * len(match[0]), line)
+        if line.strip():
+            # Four spaces more than the text around make a code block, but only after an empty line.
+            spaces = len(line) - len(line.lstrip())
+            after_empty = indented or not (result and result[-1].strip())
+            indented = (
+                spaces >= 4
+                and after_empty
+                and spaces >= 4 + item_indent([*result, line], number - 1)
+            )
+        if indented and not comment:
+            result.append("")
+            continue
+        if number > paragraph:
+            # Inline code may continue on the next line of the paragraph.
+            paragraph = number
+            while paragraph < len(lines) and lines[paragraph].strip():
+                if BLOCK.match(lines[paragraph]):
+                    break
+                paragraph += 1
+            whole = "\n".join(lines[number - 1 : paragraph])
+            whole = CODE.sub(lambda match: re.sub(r"(?<=.)[^\n](?=.)", " ", match[0]), whole)
+            lines[number - 1 : paragraph] = whole.split("\n")
+            line = lines[number - 1]
         if comment:
             end = line.find("-->")
             comment = end < 0
@@ -211,18 +273,21 @@ def check_tables(lines, clean):
             if cells(lines[index]) > width:
                 yield index + 1, "error", "table: extra cells are dropped; escape pipes as \\|"
             index += 1
+        after = clean[index] if index < len(lines) else ""
+        if width > 1 and after.strip() and not after.startswith("    ") and not BLOCK.match(after):
+            yield index + 1, "error", "table: this line becomes a row; add an empty line before it"
 
 
-def in_list(clean, index):
-    """Tell whether an indented line belongs to a list item above it."""
+def item_indent(clean, index):
+    """Return where the text of the list item starts that an indented line belongs to, or 0."""
     indent = len(clean[index]) - len(clean[index].lstrip())
     for line in reversed(clean[:index] if indent else []):
         marker = re.match(r"\s*(?:[-*+]|\d+[.)])\s+", line)
         if marker and len(marker[0]) <= indent:
-            return True
+            return len(marker[0])
         if line.strip() and not line[0].isspace():
-            return False
-    return False
+            return 0
+    return 0
 
 
 def check_alerts(clean):
@@ -239,7 +304,7 @@ def check_alerts(clean):
             yield index + 1, "error", f"alert: unknown type {kind}"
         elif after.strip():
             yield index + 1, "error", "alert: the text must start on the next line"
-        elif before.strip() or len(before) > 3 or depth > 0 or in_list(clean, index):
+        elif before.strip() or len(before) > 3 or depth > 0 or item_indent(clean, index):
             yield index + 1, "error", "alert: does not work inside a list, quote or <details>"
         elif not first:
             yield index + 1, "error", "alert: must be the first line of its quote"
@@ -259,6 +324,76 @@ def check_headings(lines, clean):
     for number, line in enumerate(clean, 1):
         if re.match(r"^ {0,3}#{2,6}[^\s#]", line):
             yield number, "error", "heading: needs a space after #"
+
+
+def check_bold(clean):
+    """Find `**` that stays as text, by the rules of CommonMark for what opens and closes."""
+    for number, line in enumerate(clean, 1):
+        opened, failed = 0, []
+        for match in re.finditer(r"(?<![\\*])\*\*(?!\*)", line):
+            before = line[match.start() - 1] if match.start() else " "
+            after = line[match.end()] if match.end() < len(line) else " "
+            mark_before, mark_after = (unicodedata.category(c)[0] in "PS" for c in (before, after))
+            left = not after.isspace() and (not mark_after or before.isspace() or mark_before)
+            right = not before.isspace() and (not mark_before or after.isspace() or mark_after)
+            if right and opened:
+                opened -= 1
+            elif left:
+                opened += 1
+                # It looks like an end: text before it, and a bold text already open.
+                if opened > 1 and (mark_before or before.isspace()):
+                    failed.append(match)
+            elif right:
+                failed.append(match)
+        if opened > 1 and failed:
+            yield number, "error", "bold: ** stays as text; no space or punctuation inside it"
+
+
+def check_text(clean):
+    """Markup that disappears or stays as plain text without any error."""
+    text = "\n".join(clean)
+    closed = {name.lower() for name in re.findall(r"</([\w-]+)", text)}
+    labels = {
+        " ".join(label.lower().split()) for label in re.findall(r"^[\s>]*\[([^\]]+)\]:", text, re.M)
+    }
+    for number, line in enumerate(clean, 1):
+        for match in TAG.finditer(line):
+            if match[1].lower() not in HTML | closed:
+                yield number, "error", f"html: {match[0]} disappears; put it in backticks"
+        for match in REFERENCE.finditer(line):
+            tags = re.fullmatch(r"\[[A-Z]\w*\]\[[A-Z]\w*\]", match[0])  # [Tools][Bug] Title
+            if not tags and " ".join(match[1].lower().split()) not in labels:
+                yield number, "error", f"link: [{match[1]}] is not defined"
+        if re.search(r"\]\([^()<>\s\"']+ [^()<>\"']*\.\w{2,4}\)", line):
+            yield number, "error", "link: a space in the address; put it in <>"
+        if re.search(r"(?<!\])\([^()]+\)\[(?:https?:|[\w./-]+\.md\b)[^\]]*\]", line):
+            yield number, "error", "link: the brackets are swapped; write [text](address)"
+        if re.match(r"[\s>]*(?:[-*+]\[[ xX]\]|[-*+] +\[\](?=\s)|[-*+] +\[[ xX]\][^\s(\[:])", line):
+            yield number, "error", "task list: write it as `- [ ] text`"
+
+
+def check_comment(lines, clean):
+    if sum(map(len, lines)) + len(lines) - 1 > COMMENT_LIMIT:
+        yield 1, "error", f"comment: longer than {COMMENT_LIMIT} characters"
+    for number, line in enumerate(clean, 1):
+        if CLOSING_LIST.search(line):
+            yield number, "error", "comment: only the first issue is closed; repeat the keyword"
+        if re.search(r"\\n(?:\\n(?=[\w#*-])|\s*[-#*]+ )", line):
+            yield number, "error", "newline: \\n is shown as text"
+        for match in MENTION.finditer(line):
+            yield number, "warning", f"comment: @{match[1]} notifies; use backticks if not meant"
+        for image, _, target in LINK.findall(line):
+            if not image and re.match(r"(?![a-zA-Z][\w+.-]*:|[/#<]|\.\./)\S", target):
+                yield number, "error", f"comment: {target} is relative; use the full URL"
+        following = clean[number] if number < len(clean) else ""
+        if (
+            60 <= len(line.rstrip()) <= 120
+            and line.rstrip()[-1] not in ".:!?*"
+            and following.strip()
+            and not BLOCK.match(following)
+            and not re.match(r"\s*(?:#|[<|])", line)
+        ):
+            yield number, "warning", "comment: this newline is shown; write a paragraph in one line"
 
 
 def check_macros(number, formula):
@@ -321,13 +456,16 @@ def check_math(lines, clean):
                     yield from check_macros(number, match[1])
 
 
-def check_file(path):
+def check_file(path, comment=False):
     """Return sorted (line number, severity, message) for one file."""
     with open(path, encoding="utf-8") as file:
-        lines = read_lines(file)
+        lines = read_lines(file, comment)
     clean, unclosed, blocks = blank_out(lines)
     found = [*check_tables(lines, clean), *check_alerts(clean), *check_headings(lines, clean)]
     found += [*check_blocks(blocks), *check_math(lines, clean)]
+    found += [*check_bold(clean), *check_text(clean)]
+    if comment:
+        found += check_comment(lines, clean)
     if unclosed:
         found.append((unclosed, "error", "code block is not closed"))
 
@@ -338,7 +476,7 @@ def check_file(path):
         for inner in re.findall(r"\[!\[[^\]]*\]\(([^)\s]+)", line):
             targets.append(inner)
         targets += [match[1] for match in [DEFINITION.match(line)] if match]
-        for target in targets:
+        for target in [] if comment else targets:
             if problem := check_target(path, target):
                 found.append((number, "error", f"link: {problem}"))
         for name in re.findall(r"\[\^([^\]\s]+)\](?!:)", line):
@@ -351,6 +489,8 @@ def check_file(path):
         following = clean[number].strip() if number < len(clean) else ""
         if line.lstrip().startswith(">"):
             following = following.lstrip("> ")
+        if line.strip() == "</details>" and re.match(r"[^\s<|]", following):
+            found.append((number, "error", "details: needs a blank line after </details>"))
         if line.rstrip().endswith("</summary>") and following and not following.startswith("<"):
             found.append((number, "error", "details: needs a blank line after </summary>"))
     return sorted(set(found))
@@ -374,10 +514,12 @@ def main(arguments):
     if not arguments or {"-h", "--help"} & set(arguments):
         print(__doc__.strip())
         return 0 if arguments else 2
+    comment = "--comment" in arguments
+    arguments = [argument for argument in arguments if argument != "--comment"]
     checked = errors = warnings = 0
     for path in find_files(arguments):
         try:
-            found = check_file(path)
+            found = check_file(path, comment)
         except (OSError, UnicodeDecodeError) as error:
             print(f"{path}: cannot read: {error}", file=sys.stderr)
             errors += 1

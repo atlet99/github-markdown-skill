@@ -112,7 +112,7 @@ It finds broken links and anchors, and markup that GitHub shows as plain text. I
 | [Diagrams and math](skills/github-markdown/references/diagrams-and-math.md) | Mermaid types and what breaks them, maps, 3D models, formulas that survive Markdown, and the LaTeX commands GitHub supports |
 | [Documents](skills/github-markdown/references/documents.md) | README, community files, issue forms, pull requests, release notes, style and accessibility |
 | [Templates](skills/github-markdown/assets/templates) | README, pull request template, issue form |
-| [Script](skills/github-markdown/scripts/check.py) | `check.py` finds what GitHub would show wrong, common mistakes in formulas and Mermaid included |
+| [Script](skills/github-markdown/scripts/check.py) | `check.py` finds what GitHub would show wrong, common mistakes in formulas and Mermaid included. With `--comment` it checks the text of an issue, pull request or release |
 
 The script needs only `python3`. [`gh`](https://cli.github.com) is optional: with it the agent can render a fragment exactly as GitHub does.
 

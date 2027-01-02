@@ -25,6 +25,7 @@ How GitHub makes the anchor:
 
 - A removed character between two spaces leaves two hyphens.
 - An emoji at the start leaves a leading hyphen, and some emoji also leave an invisible character in the anchor. This is one more reason to keep emoji out of headings.
+- `---` right under a line of text makes that line a large heading (*tested*). Put a blank line above a horizontal rule.
 - Renaming a heading breaks links to it, also from other sites. Search for the old anchor first.
 - For a stable address, put `<a name="install-linux"></a>` before the text. It does not appear in the outline.
 
@@ -39,7 +40,9 @@ In comments every newline is a break, so write each paragraph as one long line. 
 - Indent nested content to the start of the parent's text: 2 spaces under `- `, 3 under `1. `, 4 under `10. `. With less, the nested list becomes a separate one (*tested*).
 - The same holds for paragraphs and code blocks in an item. Without the indent they end the list, and numbering starts again.
 - Use one marker in the whole document, normally `-`.
-- Task list: `- [ ] text` and `- [x] text`. If the text starts with a parenthesis, escape it: `- [ ] \(Optional) text`. Checkboxes do not work in tables.
+- A paragraph that starts with a number and a period becomes a list: `1986. A great year`. Escape it: `1986\.` (*tested*).
+- Only a list that starts with `1.` can follow a paragraph without a blank line (*tested*).
+- Task list: `- [ ] text` and `- [x] text`. `- [] text`, `- [ ]text` and `-[ ] text` stay plain (*tested*). If the text starts with a parenthesis, escape it: `- [ ] \(Optional) text`. Checkboxes do not work in tables.
 
 ## Tables
 
@@ -52,7 +55,7 @@ In comments every newline is a break, so write each paragraph as one long line. 
 - The delimiter row must have as many cells as the header, or there is no table at all (*tested*).
 - Extra cells in a row are dropped silently. Missing ones are empty.
 - A cell holds one line. Use `<br>` for a break. Lists do not fit: use a list or sections instead of the table. For code see `references/code.md`.
-- Put a blank line before the table.
+- Put a blank line before and after the table. Text right after it becomes one more row (*tested*).
 - Wide tables scroll sideways on a phone. Three or four short columns are comfortable.
 
 ## Code
@@ -63,6 +66,7 @@ A language after every fence, and a longer fence around a block that shows one. 
 
 - Relative to the current file, or to the repository root with a leading `/`.
 - The link text must stay on one line.
+- `[text][name]` needs a line `[name]: address` somewhere in the file. Without it the brackets are shown.
 - Paths are case-sensitive on GitHub, even if they work on macOS or Windows.
 - If a URL contains spaces or parentheses, put it in angle brackets: `[text](<docs/my file.md>)`.
 - Plain URLs become links by themselves. Use a description as the link text anyway.
@@ -123,6 +127,7 @@ Markdown **works** here because of the blank line above.
 </details>
 ```
 
+- Leave a blank line after `</details>` too, or the next paragraph is not rendered (*tested*).
 - `<details open>` starts expanded.
 - `<summary>` is HTML: use `<b>` and `<code>` there, not `**` and backticks.
 - Inside a list, indent the whole block to the text of the item.
@@ -151,7 +156,9 @@ An HTML comment hides a note from the rendered page: `<!-- note -->`. It stays i
 ## Escaping
 
 - A backslash before the character: `\*`, `\_`, `\#`, `\[`, `\|`, `\<`.
-- Put names with `_`, `*`, `<` or `@` in backticks: `my_file_name`, `<T>`, `@types/node`. Without them `List<String>` loses its second part.
+- Put names with `_`, `*`, `<` or `@` in backticks: `my_file_name`, `<T>`, `@types/node`. Without them `List<String>` loses its second part, and "run `tool <name>`" without backticks becomes "run tool": any word in angle brackets is taken for a tag and removed (*tested*).
+- Windows paths go into backticks too: `C:\_dir` loses its backslash (*tested*).
 - `~one~` and `~~two~~` are both crossed out (*tested*). Write "about 5", not "~5", when a line has several of them.
-- Bold next to letters may fail when it starts or ends with punctuation, such as quotes: `**«text»**word` stays as is (*tested*). Move the punctuation outside the asterisks.
+- Bold that ends with punctuation, a bracket, inline code or a link cannot touch a letter: `**Note:**text`, `**«text»**word` and `` **`name`**s `` stay as they are (*tested*). Write `**Note**: text`, or `<b>…</b>`. With a space or punctuation after the asterisks there is no problem.
+- A space inside the asterisks breaks bold: `**text **` (*tested*).
 - A `$` in a line with another `$` can start math: see `references/diagrams-and-math.md`.
