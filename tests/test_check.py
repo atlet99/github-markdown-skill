@@ -116,6 +116,18 @@ class Check(unittest.TestCase):
             "```math\na<b\n```": "math: < before a letter",
             "text\n$$\nx\n$$": "math: $$ needs an empty line",
             '| a |\n|---|\n| <pre lang="js">a<br>b</pre> |': "code: <br> disappears",
+            "<center>\n\nx\n\n</center>": "html: <center> is removed",
+            '<p align="center">\n\n**x**\n\n</p>': "html: an empty line ends <p align>",
+            '<p align="center">\n  <b>x</b>\n\n  <i>y</i>\n</p>': "html: an empty line ends",
+            '<p align="center">\n[a](https://a.b)\n</p>': "html: Markdown stays text",
+            '<div align="center">\n# A\n</div>': "html: Markdown stays text",
+            '<div align="center">\n\n> [!NOTE]\n> x\n\n</div>': "alert: does not work",
+            "![a](https://a.b/c.png =80x80)": "image: Markdown has no size",
+            "```math\na & b \\\\\n\\hline\nc & d\n```": "math: GitHub adds a backslash",
+            "```math\nA @>>> B \\\\\n@VVV @VVV\n```": "math: GitHub adds a backslash",
+            "```math\na \\tag{1}\n```": "warning: math: Chrome does not draw \\tag",
+            "$`\\boxed{x}`$": "warning: math: Chrome does not draw \\boxed",
+            "$x \\in \\mathbb{R}$": "warning: math: Chrome shows a plain letter",
         }
         for text, expected in cases.items():
             with self.subTest(text=text):
@@ -167,6 +179,13 @@ class Check(unittest.TestCase):
             '  c --> d@{ shape: doc, label: "D" } --> class1\n  style a fill:#fff,color:#000\n```',
             "```math\na < b \\lt c<1\n```\n\n$`a<b`$",
             '| a |\n|---|\n| <pre lang="js">a&#10;b</pre> |\n| <pre>a<br>b</pre> |',
+            '<div align="center">\n\n**x**\n\n</div>\n\n> [!NOTE]\n> x',
+            '<p align="center">\n  <b>x</b>\n  <!-- y -->\n  <i>z</i>\n</p>\n\n**x**',
+            "| <div>a | b |\n|---|---|\n| 1 | 2 |\n\n> [!NOTE]\n> x",
+            '<p align="center">\n  <b>x</b>\n<p>\n\n<p align="center">\n  y\n</p>',
+            '<p align="center">\n| <a href="https://a.b">x</a> |\n</p>',
+            '<p align="center"><b>x</b></p>\n\n**x**\n\n<p align="center">\n\n</p>',
+            "```math\na & b \\\\ \\hline\nc & d \\cr\n\\hline\n\\text{\u211d}\n```",
         )
         for text in cases:
             with self.subTest(text=text):
