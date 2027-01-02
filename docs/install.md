@@ -20,7 +20,7 @@ Switch to a specific version:
 
 ```bash
 claude plugin marketplace remove github-markdown-skill
-claude plugin marketplace add atlet99/github-markdown-skill@v1.2.0
+claude plugin marketplace add atlet99/github-markdown-skill@v1.3.0
 claude plugin install github-markdown-skill@github-markdown-skill
 ```
 
@@ -41,7 +41,7 @@ gh skill update github-markdown --unpin
 Switch to a specific version:
 
 ```bash
-gh skill install atlet99/github-markdown-skill github-markdown --agent universal --pin v1.2.0 --force
+gh skill install atlet99/github-markdown-skill github-markdown --agent universal --pin v1.3.0 --force
 ```
 
 ## OpenCode
@@ -62,7 +62,7 @@ Switch to a specific version:
 
 ```bash
 opencode plugin remove 'github:atlet99/github-markdown-skill#semver:*'
-opencode plugin add 'github:atlet99/github-markdown-skill#v1.2.0'
+opencode plugin add 'github:atlet99/github-markdown-skill#v1.3.0'
 ```
 
 OpenCode 1 has no such command. Use [GitHub CLI](https://cli.github.com) in your project:
@@ -90,7 +90,7 @@ Switch to a specific version:
 
 ```bash
 codex plugin marketplace remove github-markdown-skill
-codex plugin marketplace add atlet99/github-markdown-skill --ref v1.2.0
+codex plugin marketplace add atlet99/github-markdown-skill --ref v1.3.0
 codex plugin add github-markdown-skill@github-markdown-skill
 ```
 
@@ -112,7 +112,7 @@ Switch to a specific version:
 
 ```bash
 copilot plugin marketplace remove github-markdown-skill --force
-copilot plugin marketplace add atlet99/github-markdown-skill#v1.2.0
+copilot plugin marketplace add atlet99/github-markdown-skill#v1.3.0
 copilot plugin install github-markdown-skill@github-markdown-skill
 ```
 
@@ -130,14 +130,14 @@ copilot plugin install github-markdown-skill@github-markdown-skill
 ## Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/atlet99/github-markdown-skill --ref v1.2.0
+gemini extensions install https://github.com/atlet99/github-markdown-skill --ref v1.3.0
 ```
 
 Update or switch to another version, then restart Gemini CLI:
 
 ```bash
 gemini extensions uninstall github-markdown-skill
-gemini extensions install https://github.com/atlet99/github-markdown-skill --ref v1.2.0
+gemini extensions install https://github.com/atlet99/github-markdown-skill --ref v1.3.0
 ```
 
 ## Pi
@@ -155,7 +155,7 @@ pi update git:github.com/atlet99/github-markdown-skill
 Switch to a specific version:
 
 ```bash
-pi install git:github.com/atlet99/github-markdown-skill@v1.2.0
+pi install git:github.com/atlet99/github-markdown-skill@v1.3.0
 ```
 
 ## Kiro, Roo Code and other agents
@@ -181,7 +181,7 @@ For any other agent, such as Grok, Devin, Goose or Qwen Code, take its name from
 With Node.js:
 
 ```bash
-npx skills add atlet99/github-markdown-skill@v1.2.0
+npx skills add atlet99/github-markdown-skill@v1.3.0
 ```
 
 Or download `github-markdown.skill` from the [latest release](https://github.com/atlet99/github-markdown-skill/releases/latest) and unpack it (it is a ZIP archive) into `.agents/skills/`.
@@ -189,6 +189,6 @@ Or download `github-markdown.skill` from the [latest release](https://github.com
 ## About versions
 
 - You get the latest [release](https://github.com/atlet99/github-markdown-skill/releases), not the `main` branch. The exception is Pi, which follows `main` unless you add a tag. What changed is in the [changelog](../CHANGELOG.md).
-- To roll back, replace `v1.2.0` in the command for your agent with any released tag.
+- To roll back, replace `v1.3.0` in the command for your agent with any released tag.
 - A marketplace added at a tag always installs that version. To return to the latest one, remove the marketplace and repeat the install commands.
 - `marketplace remove` also deletes the installed plugin. If the marketplace was not added before, ignore its error.

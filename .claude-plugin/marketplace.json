@@ -11,7 +11,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/atlet99/github-markdown-skill.git",
-        "ref": "v1.2.0"
+        "ref": "v1.3.0"
       },
       "description": "Agent skill for writing, reviewing and fixing GitHub Flavored Markdown: READMEs, issues, pull requests, diagrams and templates.",
       "category": "development",

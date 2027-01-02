@@ -124,14 +124,14 @@ The script needs only `python3`. [`gh`](https://cli.github.com) is optional: wit
 Releases are immutable and signed by GitHub Actions, without long-lived keys. Check one before installing:
 
 ```bash
-gh release verify v1.2.0 --repo atlet99/github-markdown-skill
+gh release verify v1.3.0 --repo atlet99/github-markdown-skill
 ```
 
 <details>
 <summary>Verify the downloaded package</summary>
 
 ```bash
-gh release download v1.2.0 --repo atlet99/github-markdown-skill --pattern github-markdown.skill
+gh release download v1.3.0 --repo atlet99/github-markdown-skill --pattern github-markdown.skill
 gh attestation verify github-markdown.skill --repo atlet99/github-markdown-skill --signer-workflow atlet99/github-markdown-skill/.github/workflows/release.yml
 ```
 
