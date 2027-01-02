@@ -45,6 +45,9 @@ BAD_MACRO = re.compile(
     r"\\(operatorname|unicode|colorbox|fcolorbox|phantom"
     r"|newcommand|def|require|bm|href|bbox|style|cssId|includegraphics|SI|dv)(?![a-zA-Z])"
 )
+# GitHub sends MathML, and Chrome does not draw these.
+CHROME_MACRO = re.compile(r"\\(tag|[bx]?cancel|boxed|enclose)(?![a-zA-Z])")
+CHROME_LETTER = re.compile(r"\\(mathbb|mathcal|mathfrak|mathscr|mathbf|boldsymbol)(?![a-zA-Z])")
 # Mermaid flowcharts: words that cannot be the name of a node, and labels that need quotes.
 KEYWORD_NODE = re.compile(
     r"[-=.]+[->ox]\s*(?:\|[^|]*\|\s*)?"
@@ -87,6 +90,10 @@ CLOSING_LIST = re.compile(
 )
 MENTION = re.compile(r"(?<![\w`/.@])@([a-zA-Z\d][a-zA-Z\d-]*(?:/[\w.-]+)?)")
 COMMENT_LIMIT = 65536
+ALIGNED_PARAGRAPH = re.compile(r"\s{0,3}<p\b[^>]*\balign=[^>]*>(?!.*</p>)", re.I)
+# An HTML block lasts until an empty line: Markdown on the next line stays as text.
+OPENING_BLOCK = re.compile(r" {0,3}<(?:p|div|h[1-6]|td|th|blockquote|dd)(?:\s[^>]*)?>\s*$", re.I)
+MARKDOWN = re.compile(r"\s*(?:#{1,6}\s|[-*+]\s|\*\*\S|!?\[[^\]]*\]\(|\[!\[|`{3})")
 ATTRIBUTE = re.compile(r"<(?:a|img|source)\b[^>]*?\s(?:href|src|srcset)=[\"']([^\"'\s]+)")
 
 
@@ -294,7 +301,9 @@ def check_alerts(clean):
     """An alert works only at the top level, with the marker alone on its line."""
     depth, previous_end = 0, None
     for index, line in enumerate(clean):
-        depth += len(re.findall(r"<details\b", line)) - line.count("</details>")
+        if not line.lstrip().startswith("|"):  # the end of a cell closes what it opened
+            depth += len(re.findall(r"<(?:details|div)\b", line))
+            depth = max(0, depth - len(re.findall(r"</(?:details|div)>", line)))
         match = ALERT.match(line)
         if not match:
             continue
@@ -305,7 +314,7 @@ def check_alerts(clean):
         elif after.strip():
             yield index + 1, "error", "alert: the text must start on the next line"
         elif before.strip() or len(before) > 3 or depth > 0 or item_indent(clean, index):
-            yield index + 1, "error", "alert: does not work inside a list, quote or <details>"
+            yield index + 1, "error", "alert: does not work in a list, quote, <div> or <details>"
         elif not first:
             yield index + 1, "error", "alert: must be the first line of its quote"
         elif previous_end is not None and not "".join(clean[previous_end:index]).strip():
@@ -372,6 +381,23 @@ def check_text(clean):
             yield number, "error", "task list: write it as `- [ ] text`"
 
 
+def check_layout(lines, clean):
+    for index, line in enumerate(clean):
+        if re.search(r"<center\b", line, re.I):
+            yield index + 1, "error", 'html: <center> is removed; use <div align="center">'
+        if re.search(r"!\[[^\]]*\]\(\S+\s+=\d*x\d*\)", line):
+            yield index + 1, "error", "image: Markdown has no size; use <img width>"
+        if OPENING_BLOCK.match(line) and MARKDOWN.match("".join(lines[index + 1 : index + 2])):
+            yield index + 2, "error", "html: Markdown stays text here; add an empty line before it"
+        if ALIGNED_PARAGRAPH.match(line):
+            end = index + 1
+            while end < len(lines) and lines[end].strip() and "</p>" not in lines[end]:
+                end += 1
+            rest = next((text for text in lines[end:] if text.strip()), "</p>")
+            if "</p>" not in "".join(lines[end : end + 1]) and not re.match(r"\s*</?p\b", rest):
+                yield end + 1, "error", "html: an empty line ends <p align>; use <div align>"
+
+
 def check_comment(lines, clean):
     if sum(map(len, lines)) + len(lines) - 1 > COMMENT_LIMIT:
         yield 1, "error", f"comment: longer than {COMMENT_LIMIT} characters"
@@ -399,6 +425,14 @@ def check_comment(lines, clean):
 def check_macros(number, formula):
     if match := BAD_MACRO.search(formula):
         yield number, "error", f"math: GitHub does not support \\{match[1]}"
+    if match := CHROME_MACRO.search(formula):
+        yield number, "warning", f"math: Chrome does not draw \\{match[1]}"
+    if match := CHROME_LETTER.search(formula):
+        yield (
+            number,
+            "warning",
+            f"math: Chrome shows a plain letter for \\{match[1]}; type the character",
+        )
 
 
 def check_blocks(blocks):
@@ -411,6 +445,9 @@ def check_blocks(blocks):
         for number, line in enumerate(content, start + 1):
             if language == "math":
                 yield from check_macros(number, line)
+                following = "".join(content[number - start : number - start + 1]).strip()
+                if line.endswith("\\\\") and re.match(r"\\[hc]line|@", following):
+                    yield number, "error", "math: GitHub adds a backslash to \\\\ here; use \\cr"
                 if re.search(r"<[a-zA-Z]", line):
                     yield number, "error", "math: < before a letter hides the rest; add a space"
             if language == "mermaid" and "$$" in line:
@@ -463,7 +500,7 @@ def check_file(path, comment=False):
     clean, unclosed, blocks = blank_out(lines)
     found = [*check_tables(lines, clean), *check_alerts(clean), *check_headings(lines, clean)]
     found += [*check_blocks(blocks), *check_math(lines, clean)]
-    found += [*check_bold(clean), *check_text(clean)]
+    found += [*check_bold(clean), *check_text(clean), *check_layout(lines, clean)]
     if comment:
         found += check_comment(lines, clean)
     if unclosed:

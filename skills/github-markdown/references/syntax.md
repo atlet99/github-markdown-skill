@@ -114,7 +114,7 @@ Different images for light and dark themes:
 | `WARNING` | Needs attention now, to avoid a problem |
 | `CAUTION` | Risk or bad result of an action |
 
-What turns it into a plain quote (*tested*): text after `[!WARNING]` on the same line, an unknown type such as `INFO`, or placing it in a list, a quote or `<details>`. Inside the alert, lists, code, links and several paragraphs work if each line starts with `>`.
+What turns it into a plain quote (*tested*): text after `[!WARNING]` on the same line, an unknown type such as `INFO`, or placing it in a list, a quote, `<details>` or `<div>`. Inside the alert, lists, code, links and several paragraphs work if each line starts with `>`.
 
 ## Collapsed sections
 
@@ -147,7 +147,7 @@ They are shown at the end of the page, wherever they are written. Names may cont
 
 GitHub removes or shows as text anything that could run or restyle the page: `<script>`, `<style>`, `<iframe>`, forms, and the attributes `style`, `class` and `on...`. So colored text is not possible.
 
-Useful: `<br>`, `<kbd>`, `<sub>`, `<sup>`, `<ins>`, `<mark>`, `<img>`, `<picture>`, `<details>`, `<table>` with `rowspan` and `colspan`, and `align` on `<p>`, `<div>` and `<img>`.
+Useful: `<br>`, `<kbd>`, `<sub>`, `<sup>`, `<ins>`, `<mark>`, `<img>`, `<picture>`, `<details>`, `<table>` with `rowspan` and `colspan`, and `align` on `<p>`, `<div>` and `<img>`. `<center>` and `<u>` are removed. Centering, text around an image, widths, columns and the full list of tags: `references/layout.md`.
 
 Markdown inside a block such as `<div align="center">` works only after a blank line (*tested*).
 

@@ -36,15 +36,17 @@ Paths starting with `scripts/`, `references/` and `assets/` are relative to the 
 | Rule | Why |
 |---|---|
 | Never invent facts: no features, commands, badges, statistics or links that you did not find in the project or get from the user | A README is trusted and copied |
-| An alert is `> [!NOTE]` alone on its line, at the top level, with the text on the next `>` line. Only `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION` | With a title on that line, another type, or inside a list or `<details>`, it becomes a plain quote |
+| An alert is `> [!NOTE]` alone on its line, at the top level, with the text on the next `>` line. Only `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION` | With a title on that line, another type, or inside a list, `<div>` or `<details>`, it becomes a plain quote |
 | At most one or two alerts in a document, never one after another | Readers stop noticing them |
 | A blank line after `</summary>` and after any opening HTML block tag | Otherwise the Markdown inside stays plain text |
 | `<name>`, `List<String>` and other words in angle brackets go into backticks | GitHub takes them for HTML tags and removes them |
 | No space or punctuation at the inner edge of `**` next to a letter: `**Note**: text`, not `**Note:**text` | The asterisks stay as text. Common in languages that attach endings to the word |
+| To center Markdown: `<div align="center">`, a blank line, the text, a blank line, `</div>`. No `<center>`, no `style`, no blank lines inside `<p align="center">` | GitHub removes the first two, and a blank line ends the `<p>` |
 | A blank line after a table and after `</details>` | The next line becomes a table row, or its Markdown stays plain text |
 | In a file, end a line with `\` for a line break. In comments every newline is already a break: do not wrap paragraphs there | The two places treat newlines differently |
 | Formulas: `` $`...`$ `` in a line and a `math` block on its own. Plain `$...$` only without backslashes before punctuation, never `$$` | Markdown removes `\` before `{`, `,`, `%` and another `\` |
-| In a `math` block put spaces around `<`: `a < b` | `a<b` loses everything after `a` |
+| In a `math` block put spaces around `<`: `a < b`, and end rows with `\cr`, not `\\` | `a<b` loses everything after `a`; GitHub adds a third backslash at the end of a line |
+| In formulas type `ℝ`, `𝒪`, `𝐯` directly instead of `\mathbb{R}`; no `\tag`, `\boxed`, `\cancel` | Chrome shows a plain R, breaks the number and draws no box |
 | In Mermaid, quote labels with brackets or quotes: `a["f(x)"]`; never name a node with a keyword such as `end`, `class` or `style` | An error box appears instead of the diagram |
 | Escape a pipe inside a table cell as `\|`, also inside code | It splits the cell, and the rest of the row moves or disappears |
 | Give every code block a language, `text` if there is none. Wrap a block that contains a fence in a longer fence | Highlighting, and blocks that do not end early |
@@ -64,6 +66,7 @@ Use the plainest form that works. Prose for reasoning, a list for parallel items
 |---|---|
 | What works in files, comments, wikis and releases; autolinks, mentions, closing keywords, prefilled links, attachments and their limits; artifacts, job summaries, wikis; recent platform changes | `references/contexts.md` |
 | Exact syntax and its traps: headings and anchors, lists, tables, links, images, dark mode, alerts, footnotes, HTML, escaping | `references/syntax.md` |
+| Center, right and left; text around an image; sizes, columns, wide tables; which HTML tags survive | `references/layout.md` |
 | Code in a line and in blocks: languages, diffs, terminal colors, links inside code, code in tables, side by side | `references/code.md` |
 | Mermaid types and traps, maps, 3D models, formulas and the commands GitHub supports | `references/diagrams-and-math.md` |
 | README, community files, issue forms, pull requests, release notes, profile pages; structure, style and accessibility | `references/documents.md` |
