@@ -22,9 +22,16 @@ More places that take Markdown:
 
 - **Job summary of a workflow:** append to `$GITHUB_STEP_SUMMARY` with `>>`; a single `>` erases what the step wrote before. At most 1 MiB per step, or the upload fails. Source: [workflow commands](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#adding-a-job-summary).
 - **Milestone descriptions, project READMEs and project status updates.**
+- **Forms:** the text of `markdown` fields and the descriptions of other fields.
 - **Release notes:** everyone mentioned with `@` appears in the Contributors section.
 
 If a place is not listed, such as the description of a repository, check by rendering or say that it is not verified.
+
+The text of an issue, pull request or comment can have up to 65536 characters. GitHub's documentation does not say so; the API answers ["Body is too long"](https://github.com/ArtiomTr/jest-coverage-report-action/issues/404). Put long logs into an attachment.
+
+**Front matter:** a block between two `---` lines at the start of a file is shown as a table above the text (*tested*). In a comment it becomes a line and a large heading, so leave it out there.
+
+**Other sites:** a README is often shown by a package registry too, with another renderer. If the project is published, use full URLs for images and links in it, and do not rely on alerts, Mermaid or `<picture>`. How that site shows it is not verified: say so.
 
 Markdown also does not work in the titles of issues and pull requests, and a backslash is shown there as is.
 
@@ -42,6 +49,8 @@ Sources: [basic syntax](https://docs.github.com/en/get-started/writing-on-github
 
 - In a list, a reference to an issue or pull request shows its title and state. Put it alone in the item: `- #26`, without repeating the title by hand.
 - To link without leaving a backlink in the other issue, replace `github.com` with `redirect.github.com` in the URL.
+- `Duplicate of #26` as a new comment marks the issue as a duplicate. It needs write access. Source: [duplicates](https://docs.github.com/en/issues/tracking-your-work-with-issues/administering-issues/marking-issues-or-pull-requests-as-a-duplicate).
+- `JIRA-123` and the like become links if an administrator has set up [autolinks](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/configuring-autolinks-to-reference-external-resources). An administrator sees them with `gh repo autolink list`.
 - To mention a number without a link, put it in backticks.
 - Link code by commit, not by branch: press <kbd>y</kbd> on the file page, then select lines. The URL ends in `#L5-L10`. For a Markdown file add `?plain=1` before `#L5`.
 
@@ -55,6 +64,15 @@ Sources: [basic syntax](https://docs.github.com/en/get-started/writing-on-github
 - Write `Part of #10` when work remains.
 
 Source: [linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
+
+## Links that fill in a form
+
+For a "Report a bug" link in a README, or a pull request with its own template:
+
+- `https://github.com/OWNER/REPO/issues/new?template=1-bug.yml&title=Crash+on+start`. Also `labels`, `assignees`, `milestone`, `projects` and `body`. In an issue form, the `id` of a text field is a parameter too.
+- `https://github.com/OWNER/REPO/compare/main...BRANCH?quick_pull=1&template=release.md`. The template is in `.github/PULL_REQUEST_TEMPLATE/`.
+
+Use `+` or `%20` for a space and `%0A` for a new line. A parameter that the reader has no permission for, such as `labels`, gives a 404, so leave those out of public links. Sources: [issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-a-url-query), [pull requests](https://docs.github.com/en/pull-requests/reference/using-query-parameters-to-create-a-pull-request).
 
 ## Attachments
 
@@ -96,7 +114,9 @@ Source: [wikis](https://docs.github.com/en/communities/documenting-your-project-
 - README: shown from `.github/`, then the root, then `docs/`. The first one found wins, so a README in `.github/` hides the one in the root. Content beyond 500 KiB is cut off.
 - Community files (`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `ACCESSIBILITY.md`): the same three places. If a repository has none, GitHub uses the one from the owner's public repository named `.github`.
 - Markdown and Mermaid previews: normally up to 2 MB, and complex files may time out earlier ([limits](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits)).
-- Templates work only from the default branch.
+- `CITATION.cff` in the root adds "Cite this repository" with APA and BibTeX ([format](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-citation-files)). `.github/FUNDING.yml` adds the Sponsor button.
+- There is no default for `LICENSE`: every repository needs its own.
+- Templates work only from the default branch. If a repository has anything valid in `.github/ISSUE_TEMPLATE/`, nothing from the default one is used.
 
 Sources: [READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes), [default community files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file).
 

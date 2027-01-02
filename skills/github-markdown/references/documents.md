@@ -83,6 +83,8 @@ A form is `.github/ISSUE_TEMPLATE/NAME.yml` on the default branch. Required keys
 - Require only what you cannot work without. Every required field costs reports.
 - `config.yml` in the same directory sets `blank_issues_enabled` and links in `contact_links`.
 
+A form for private vulnerability reports is `.github/VULNERABILITY_REPORT.yml`. It has the same syntax without `upload`, and `min_length` can require a minimum of text. Source: [vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository#customizing-the-vulnerability-reporting-form).
+
 A discussion form has the same fields. It is `.github/DISCUSSION_TEMPLATE/CATEGORY_SLUG.yml`, with `body` required and only `title` and `labels` as other keys.
 
 Sources: [form schema](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema), [issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms), [validation errors](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/common-validation-errors-when-creating-issue-forms), [discussion forms](https://docs.github.com/en/discussions/managing-discussions-for-your-community/syntax-for-discussion-category-forms).
@@ -94,7 +96,7 @@ Sources: [form schema](https://docs.github.com/en/communities/using-templates-to
 - Say how it was checked and what was not.
 - For visual changes, a table with "Before" and "After" images.
 - Do not wrap lines: every newline is a break in a description.
-- The template is `.github/pull_request_template.md`. Keep it to a few questions: long ones are deleted unread.
+- The template is `.github/pull_request_template.md`. Keep it to a few questions: long ones are deleted unread. Several templates go into `.github/PULL_REQUEST_TEMPLATE/`, and a link chooses one: `references/contexts.md`.
 
 ## Release notes
 

@@ -69,6 +69,21 @@ class Check(unittest.TestCase):
             "---\ntitle: x\n---\n\n# A\n\n[a](none.md)": "link: none.md does not exist",
             "> <details>\n> <summary>S</summary>\n> **x**\n> </details>": "details: needs a blank line",
             "```mermaid\nflowchart LR\n  a --x|f(x)| b\n```": "mermaid: put this label",
+            "**Важно:**текст": "bold: ** stays",
+            "x **жирный **y": "bold: ** stays",
+            "**`Session`**은 x": "bold: ** stays",
+            "Use <name> here": "html: <name> disappears",
+            "- a\n\n    Use <name>": "html: <name> disappears",
+            "text\n    Use <name>": "html: <name> disappears",
+            "List<String> x": "html: <String> disappears",
+            "| a | b |\n|---|---|\n| 1 | 2 |\nafter": "table: this line becomes a row",
+            "- [] a": "task list:",
+            "- [ ]a": "task list:",
+            "-[ ] a": "task list:",
+            "see [a][none]": "link: [none] is not defined",
+            "[a](my file.md)": "link: a space in the address",
+            "(a)[https://a.b]": "link: the brackets are swapped",
+            "<details>\n<summary>S</summary>\n\nx\n\n</details>\n**y**": "after </details>",
             "![](https://github.com/a.png)": "image: no alt text",
             '<img src="https://github.com/a.png">': "image: no alt text",
             "[a](docs/none.md)": "link: docs/none.md does not exist",
@@ -130,6 +145,16 @@ class Check(unittest.TestCase):
             "$$\nx\n$$\n$$\ny\n$$",
             "1. a\n\ntext\n\n  > [!NOTE]\n  > x",
             "`a\u2028[^x]b` `a\x0c[^x]b`",
+            "**a (b)** c, **d**. **e.** f **«g»** и **`h`**, 2 ** 3 and \\**",
+            "**a\nb** and **c**",
+            "`a\nb <x> [^1] **` c",
+            "- a\n\n  `b <x>\n  <y>` c",
+            "text\n\n    Foo<T> **a **b\n\n    Foo<T>",
+            "- a\n\n      run <name>\n\n  b",
+            "`<name>` \\<name> <https://a.b> <T, U> <kbd>a</kbd> <my-tag>x</my-tag>",
+            "| a | b |\n|---|---|\n| 1 | 2 |\n- c",
+            "[a][B c] x[0][1] [Tools][Bug] y\n\n[b C]: https://a.b",
+            "- [ ] a\n- [x] b\n- [x](https://a.b)\n- [x]: y",
             "```mermaid\nflowchart LR\n  a -->|no| b[x] -->|Two| c{y} --o|max| d(z)\n```",
             "from $5 to $10, `$HOME`, $PATH and \\$5",
             "$x^2$, ($`\\{a\\} \\\\ b`$) and $\\frac{1}{2}$",
@@ -147,6 +172,31 @@ class Check(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(self.check(text), [])
 
+    def test_comment(self):
+        long = "This sentence is wrapped at eighty columns, as people do in files and commits"
+        cases = {
+            "Closes #1, #2": "comment: only the first issue",
+            "fixes #1 and #2": "comment: only the first issue",
+            "[a](docs/guide.md)": "comment: docs/guide.md is relative",
+            "Thanks @octocat": "comment: @octocat notifies",
+            "Use @types/node": "comment: @types/node notifies",
+            f"{long}\nand go on": "comment: this newline is shown",
+            "Fix\\n\\n## Why": "newline: ",
+            "x" * 65537: "comment: longer than",
+        }
+        path = self.root / "body.md"
+        for text, expected in cases.items():
+            with self.subTest(text=text[:40]):
+                path.write_text(text)
+                found = [message for _, _, message in script.check_file(str(path), True)]
+                self.assertTrue(any(expected in item for item in found), found)
+                self.assertFalse(any("comment:" in item for item in self.check(text)))
+        path.write_text(
+            "Closes #1, closes #2\n\n`@types/node` a@b.com ![a](shots/a.png) [b](../blob/main/b.md)\n\n"
+            f'[c](https://a.b)\n\n{long}.\nprints `a\\n\\nb`, or "c\\n\\n"\n'
+        )
+        self.assertEqual(script.check_file(str(path), True), [])
+
     def test_exit_codes(self):
         def run(*arguments):
             with (
@@ -159,6 +209,10 @@ class Check(unittest.TestCase):
         self.assertEqual(run(), 2)
         self.assertEqual(run(self.root / ".git"), 2)
         self.assertEqual(run(self.root / "none.md"), 1)
+        self.assertEqual(run("--comment"), 2)
+        self.check("Closes #1, #2")
+        self.assertEqual(run(self.root), 0)
+        self.assertEqual(run("--comment", self.root), 1)
         self.check("[a](none.md)")
         self.assertEqual(run(self.root), 1)
 

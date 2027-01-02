@@ -24,13 +24,23 @@ WATCHED = (
     "content/discussions/managing-discussions-for-your-community/"
     "syntax-for-discussion-category-forms.md",
     "content/github-cli/github-cli/attaching-files-with-github-cli.md",
+    "content/code-security/how-tos/report-and-fix-vulnerabilities/"
+    "configure-vulnerability-reporting/configure-for-a-repository.md",
+    "content/issues/tracking-your-work-with-issues/administering-issues/"
+    "marking-issues-or-pull-requests-as-a-duplicate.md",
+    "content/issues/tracking-your-work-with-issues/using-issues/creating-an-issue.md",
     "content/issues/tracking-your-work-with-issues/using-issues/"
     "linking-a-pull-request-to-an-issue.md",
     "content/issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues.md",
     "content/pull-requests/reference/pull-request-artifacts.md",
+    "content/pull-requests/reference/using-query-parameters-to-create-a-pull-request.md",
     "content/repositories/creating-and-managing-repositories/repository-limits.md",
     "content/repositories/managing-your-repositorys-settings-and-features/"
     "customizing-your-repository/about-readmes.md",
+    "content/repositories/managing-your-repositorys-settings-and-features/"
+    "customizing-your-repository/about-citation-files.md",
+    "content/repositories/managing-your-repositorys-settings-and-features/"
+    "managing-repository-settings/configuring-autolinks-to-reference-external-resources.md",
     "content/repositories/releasing-projects-on-github/automatically-generated-release-notes.md",
     "content/repositories/working-with-files/using-files/working-with-non-code-files.md",
     "data/reusables/form-schema",
